@@ -15,9 +15,8 @@ const lightPalette = AppPalette(
   text: Color(0xFFFFFFFF),
   textSoft: Color(0xE6FFFFFF), // 90%: più trasparente si perde sul vetro
   accent: Color(0xFFFFA928),
-  sun: Color(0xC0FFB52E),
-  cloud: Color(0x8CFFFFFF),
-  glow: Color(0x59FFA928),
+  // giallo chiaro, non arancio: sfumando nell'azzurro non diventa grigio
+  sun: Color(0xD9FFE29A),
   textShadows: [
     // alone morbido: scurisce lo sfondo attorno alle lettere
     Shadow(color: Color(0x800A2A4A), blurRadius: 8),

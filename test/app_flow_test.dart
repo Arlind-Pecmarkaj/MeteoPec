@@ -97,6 +97,11 @@ void main() {
     // (un overflow farebbe fallire il test)
     await tester.tap(find.text('Impostazioni').last);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('MeteoPec 0.2'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('MeteoPec 0.2'), findsOneWidget);
 
     // chiude la SnackBar e i suoi timer prima della fine del test

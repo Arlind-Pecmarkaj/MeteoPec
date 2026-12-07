@@ -15,6 +15,4 @@ const darkPalette = AppPalette(
   textSoft: Color(0xB3FFFFFF),
   accent: Color(0xFFFFA928),
   sun: Color(0x8CFFB52E),
-  cloud: Color(0x408ACBF6),
-  glow: Color(0x40FFA928),
 );

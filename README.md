@@ -31,7 +31,7 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 - [ ] Palette di tre colori: bianco e azzurro come base, arancio per gli accenti
 - [ ] Pannelli in stile liquid glass (blur, bordo a gradiente, riflesso)
 - [ ] Barra di navigazione in basso in vetro
-- [ ] Sfondo animato che dipende dalle condizioni e dall'ora del giorno
+- [x] Sfondo animato che dipende dalle condizioni e dall'ora del giorno
 - [ ] Animazioni a molla nei controlli e nelle transizioni tra schermate
 - [ ] Layout adattivo: verticale e orizzontale, telefono e tablet
 - [ ] Tema scuro con il nero al posto del bianco, da valutare quando si vede la resa

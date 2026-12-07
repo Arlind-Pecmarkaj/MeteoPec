@@ -300,70 +300,73 @@ class _HourlyPanelState extends State<_HourlyPanel> {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: SizedBox(
               height: 108,
-              child: Stack(
-                children: [
-                  ListView.separated(
-                    controller: _controller,
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    itemCount: hours.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 20),
-                    itemBuilder: (_, i) {
-                      final h = hours[i];
-                      return Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            i == 0 ? 'Ora' : twoDigits(h.time.hour),
-                            style: text.bodyMedium,
-                          ),
-                          Icon(
-                            h.code.icon(isDay: h.isDay),
-                            color: h.code.isSunny && h.isDay
-                                ? style.palette.accent
-                                : style.palette.text,
-                            size: 28,
-                          ),
-                          // probabilità di pioggia, solo se vale la pena
-                          Text(
-                            h.rainChance >= 20 ? '${h.rainChance}%' : '',
-                            style: text.labelMedium,
-                          ),
-                          Text(
-                            formatTemp(
-                              h.temperature,
-                              fahrenheit: widget.fahrenheit,
+              // una sola copia dello schermo per le due sfocature laterali
+              child: BackdropGroup(
+                child: Stack(
+                  children: [
+                    ListView.separated(
+                      controller: _controller,
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      itemCount: hours.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 20),
+                      itemBuilder: (_, i) {
+                        final h = hours[i];
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              i == 0 ? 'Ora' : twoDigits(h.time.hour),
+                              style: text.bodyMedium,
                             ),
-                            style: text.titleMedium,
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  if (!style.simple && _left)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: EdgeBlur(
-                        axis: Axis.horizontal,
-                        size: 30,
-                        maxSigma: style.dims.edgeBlur,
-                      ),
+                            Icon(
+                              h.code.icon(isDay: h.isDay),
+                              color: h.code.isSunny && h.isDay
+                                  ? style.palette.accent
+                                  : style.palette.text,
+                              size: 28,
+                            ),
+                            // probabilità di pioggia, solo se vale la pena
+                            Text(
+                              h.rainChance >= 20 ? '${h.rainChance}%' : '',
+                              style: text.labelMedium,
+                            ),
+                            Text(
+                              formatTemp(
+                                h.temperature,
+                                fahrenheit: widget.fahrenheit,
+                              ),
+                              style: text.titleMedium,
+                            ),
+                          ],
+                        );
+                      },
                     ),
-                  if (!style.simple && _right)
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: EdgeBlur(
-                        axis: Axis.horizontal,
-                        size: 30,
-                        maxSigma: style.dims.edgeBlur,
-                        fromStart: false,
+                    if (!style.simple && _left)
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        child: EdgeBlur(
+                          axis: Axis.horizontal,
+                          size: 30,
+                          maxSigma: style.dims.edgeBlur,
+                        ),
                       ),
-                    ),
-                ],
+                    if (!style.simple && _right)
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        bottom: 0,
+                        child: EdgeBlur(
+                          axis: Axis.horizontal,
+                          size: 30,
+                          maxSigma: style.dims.edgeBlur,
+                          fromStart: false,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

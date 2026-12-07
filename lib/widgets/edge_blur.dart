@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -6,11 +5,16 @@ import 'package:flutter/material.dart';
 /// Sfocatura progressiva lungo un bordo: più ci si avvicina al bordo più
 /// il contenuto che ci scorre sotto è sfocato.
 ///
-/// Si ottiene sovrapponendo parecchie fasce sempre più corte. Ogni fascia
-/// aggiunge un po' di sfocatura, e la sfocatura di fasce sovrapposte si
-/// somma quadraticamente (due da sigma 3 fanno circa 4,2). Con il sigma di
-/// ogni fascia scelto come sotto, la sfocatura totale cresce in modo lineare
-/// da 0 a [maxSigma], e il primo gradino è abbastanza piccolo da non vedersi.
+/// Si ottiene sovrapponendo [steps] fasce sempre più corte, ognuna con una
+/// sfocatura un po' più forte della precedente: dove si sovrappongono vince
+/// la più corta, che è sopra. Così la sfocatura sale a gradini da
+/// `maxSigma / steps` fino a [maxSigma] vicino al bordo.
+///
+/// Prestazioni: ogni BackdropFilter normale rilegge lo schermo (su Impeller
+/// è una copia a schermo intero). Le fasce usano invece
+/// [BackdropFilter.grouped]: leggono tutte la stessa copia, fatta una volta
+/// sola dal [BackdropGroup] più vicino. Per questo EdgeBlur va messo dentro
+/// un BackdropGroup; due EdgeBlur nello stesso gruppo condividono la copia.
 ///
 /// [axis] è la direzione del bordo: verticale per le barre in alto e in
 /// basso, orizzontale per le liste a scorrimento laterale. [size] è l'altezza
@@ -22,7 +26,7 @@ class EdgeBlur extends StatelessWidget {
     required this.maxSigma,
     this.axis = Axis.vertical,
     this.fromStart = true,
-    this.steps = 10,
+    this.steps = 6,
   });
 
   final double size;
@@ -43,13 +47,10 @@ class EdgeBlur extends StatelessWidget {
         height: vertical ? size : null,
         child: Stack(
           children: [
+            // dalla fascia più lunga e meno sfocata alla più corta e più
+            // sfocata, che sta sopra a tutte
             for (var i = 0; i < steps; i++)
-              // somma dei quadrati dei sigma da 0 a i = (unit * (i + 1))²
-              _band(
-                vertical,
-                size * (steps - i) / steps,
-                unit * math.sqrt(2 * i + 1),
-              ),
+              _band(vertical, size * (steps - i) / steps, unit * (i + 1)),
           ],
         ),
       ),
@@ -58,7 +59,7 @@ class EdgeBlur extends StatelessWidget {
 
   Widget _band(bool vertical, double length, double sigma) {
     final band = ClipRect(
-      child: BackdropFilter(
+      child: BackdropFilter.grouped(
         filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: const SizedBox.expand(),
       ),

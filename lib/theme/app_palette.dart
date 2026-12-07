@@ -13,8 +13,6 @@ class AppPalette {
     required this.textSoft,
     required this.accent,
     required this.sun,
-    required this.cloud,
-    required this.glow,
     this.textShadows = const [],
   });
 
@@ -38,10 +36,8 @@ class AppPalette {
   /// l'arancio: icone in evidenza, interruttori
   final Color accent;
 
-  /// macchie colorate dello sfondo
+  /// colore del sole nello sfondo
   final Color sun;
-  final Color cloud;
-  final Color glow;
 
   /// ombre sotto testo e icone. Servono nel tema chiaro: il testo bianco
   /// sull'azzurro chiaro da solo ha un contrasto di circa 1.8:1 (WCAG ne

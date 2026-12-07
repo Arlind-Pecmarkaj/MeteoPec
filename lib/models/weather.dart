@@ -9,6 +9,7 @@ class Weather {
     required this.hourly,
     required this.daily,
     required this.fetchedAt,
+    this.utcOffset,
   });
 
   final CurrentWeather current;
@@ -22,6 +23,20 @@ class Weather {
   /// quando è stato scaricato: serve a dire "aggiornato alle ..." e a capire
   /// se si sta guardando la copia salvata
   final DateTime fetchedAt;
+
+  /// fuso orario della città (utc_offset_seconds). Serve a sapere che ore
+  /// sono là adesso, per il cielo. Può mancare nei dati salvati vecchi.
+  final Duration? utcOffset;
+
+  /// Ora attuale nella città, senza fuso: si confronta direttamente con
+  /// alba e tramonto, che arrivano anche loro senza fuso. null se non si
+  /// conosce il fuso.
+  DateTime? cityNow([DateTime? now]) {
+    final offset = utcOffset;
+    if (offset == null) return null;
+    final t = (now ?? DateTime.now()).toUtc().add(offset);
+    return DateTime(t.year, t.month, t.day, t.hour, t.minute, t.second);
+  }
 
   /// Legge la risposta di /v1/forecast (vedi WeatherApi.forecast).
   /// Gli orari arrivano già nel fuso della città (timezone=auto), senza
@@ -79,6 +94,10 @@ class Weather {
       hourly: hourly,
       daily: daily,
       fetchedAt: fetchedAt ?? DateTime.now(),
+      utcOffset: switch (json['utc_offset_seconds']) {
+        final num s => Duration(seconds: s.toInt()),
+        _ => null,
+      },
     );
   }
 

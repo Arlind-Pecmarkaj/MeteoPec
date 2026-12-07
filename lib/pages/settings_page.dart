@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../theme/theme_controller.dart';
 import '../widgets/glass_panel.dart';
+import '../models/sky_scene.dart';
+import '../widgets/sky/sky_scope.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.padding});
@@ -60,6 +63,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
         const SizedBox(height: 14),
+        // solo nelle build di debug: non compare nell'APK di release
+        if (kDebugMode) ...[const _SkyDebugPanel(), const SizedBox(height: 14)],
         GlassPanel(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           child: Column(
@@ -127,6 +132,112 @@ class _SwitchRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Pannello di prova per i cieli: forza una condizione e un momento della
+/// giornata invece di quelli veri. Esiste solo in debug.
+class _SkyDebugPanel extends StatelessWidget {
+  const _SkyDebugPanel();
+
+  static const _conditions = {
+    SkyCondition.clear: 'Sereno',
+    SkyCondition.partlyCloudy: 'Poco nuvoloso',
+    SkyCondition.cloudy: 'Nuvoloso',
+    SkyCondition.fog: 'Nebbia',
+    SkyCondition.rain: 'Pioggia',
+    SkyCondition.snow: 'Neve',
+    SkyCondition.storm: 'Temporale',
+  };
+
+  static const _phases = {
+    DayPhase.day: 'Giorno',
+    DayPhase.golden: 'Ora dorata',
+    DayPhase.night: 'Notte',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final p = context.style.palette;
+    return ValueListenableBuilder(
+      valueListenable: debugSkyOverride,
+      builder: (context, forced, _) {
+        void set(SkyCondition? c, DayPhase? ph) {
+          if (c == null) {
+            debugSkyOverride.value = null;
+            return;
+          }
+          debugSkyOverride.value = SkyScene(
+            condition: c,
+            phase: ph ?? forced?.phase ?? DayPhase.day,
+            intensity: 0.7,
+            sunProgress: 0.4,
+          );
+        }
+
+        // pillola disegnata a mano: ChoiceChip di Material 3 qui ignorava il
+        // colore e restava bianca, con il testo bianco illeggibile
+        Widget chip(String label, bool on, VoidCallback onTap) =>
+            GestureDetector(
+              onTap: onTap,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: on ? p.accent : p.text.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  label,
+                  style: text.bodyMedium?.copyWith(
+                    color: on ? const Color(0xFF14171A) : p.text,
+                    fontWeight: FontWeight.w600,
+                    shadows: on ? const [] : p.textShadows,
+                  ),
+                ),
+              ),
+            );
+
+        return GlassPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('CIELO DI PROVA (SOLO DEBUG)', style: text.labelMedium),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  chip('Reale', forced == null, () => set(null, null)),
+                  for (final e in _conditions.entries)
+                    chip(
+                      e.value,
+                      forced?.condition == e.key,
+                      () => set(e.key, null),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final e in _phases.entries)
+                    chip(
+                      e.value,
+                      forced?.phase == e.key,
+                      () => set(forced?.condition ?? SkyCondition.clear, e.key),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

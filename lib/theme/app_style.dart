@@ -27,6 +27,7 @@ class AppStyle extends ThemeExtension<AppStyle> {
 
   ThemeData themeData() {
     final c = palette.text;
+    final s = palette.textShadows;
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -41,27 +42,37 @@ class AppStyle extends ThemeExtension<AppStyle> {
           fontSize: dims.tempSize,
           fontWeight: FontWeight.w200,
           color: c,
+          shadows: s,
           height: 1,
         ),
         titleLarge: TextStyle(
           fontSize: dims.titleSize,
           fontWeight: FontWeight.w500,
           color: c,
+          shadows: s,
         ),
         titleMedium: TextStyle(
           fontSize: dims.headingSize,
           fontWeight: FontWeight.w600,
           color: c,
+          shadows: s,
         ),
-        bodyLarge: TextStyle(fontSize: dims.headingSize - 1, color: c),
-        bodyMedium: TextStyle(fontSize: dims.bodySize, color: c),
+        bodyLarge: TextStyle(
+          fontSize: dims.headingSize - 1,
+          color: c,
+          shadows: s,
+        ),
+        bodyMedium: TextStyle(fontSize: dims.bodySize, color: c, shadows: s),
         labelMedium: TextStyle(
           fontSize: dims.labelSize,
           letterSpacing: 0.6,
           fontWeight: FontWeight.w600,
           color: palette.textSoft,
+          shadows: s,
         ),
       ),
+      // le icone prendono le stesse ombre del testo
+      iconTheme: IconThemeData(color: c, shadows: s),
       extensions: [this],
     );
   }

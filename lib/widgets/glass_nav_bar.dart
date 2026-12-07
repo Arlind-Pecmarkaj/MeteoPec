@@ -137,6 +137,7 @@ class _Entry extends StatelessWidget {
             color: color,
             fontSize: 12,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+            shadows: p.textShadows,
           ),
         ),
       ],

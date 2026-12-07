@@ -15,6 +15,7 @@ class AppPalette {
     required this.sun,
     required this.cloud,
     required this.glow,
+    this.textShadows = const [],
   });
 
   /// gradiente dello sfondo, dall'alto al basso
@@ -41,4 +42,10 @@ class AppPalette {
   final Color sun;
   final Color cloud;
   final Color glow;
+
+  /// ombre sotto testo e icone. Servono nel tema chiaro: il testo bianco
+  /// sull'azzurro chiaro da solo ha un contrasto di circa 1.8:1 (WCAG ne
+  /// chiede 4.5:1), l'alone scuro lo stacca dallo sfondo. Nel tema scuro
+  /// non servono.
+  final List<Shadow> textShadows;
 }

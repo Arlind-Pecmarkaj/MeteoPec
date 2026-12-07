@@ -30,42 +30,44 @@ class GlassNavBar extends StatelessWidget {
     // allineamento orizzontale della pillola: da -1 (prima voce) a 1 (ultima)
     final x = n == 1 ? 0.0 : -1 + 2 * selected / (n - 1);
 
-    return GlassPanel(
+    return GlassSurface(
       radius: style.dims.navRadius,
-      blur: style.dims.barBlur,
-      padding: const EdgeInsets.all(6),
-      child: SizedBox(
-        height: style.dims.navHeight,
-        child: Stack(
-          children: [
-            AnimatedAlign(
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.easeOutBack,
-              alignment: Alignment(x, 0),
-              child: FractionallySizedBox(
-                widthFactor: 1 / n,
-                heightFactor: 1,
-                child: _Lens(
-                  radius: style.dims.navPillRadius,
-                  tint: style.palette.accent,
-                  rim: style.palette.rimLight,
-                  rimWidth: style.dims.rimWidth + 0.4,
+      bar: true,
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: SizedBox(
+          height: style.dims.navHeight,
+          child: Stack(
+            children: [
+              AnimatedAlign(
+                duration: const Duration(milliseconds: 380),
+                curve: Curves.easeOutBack,
+                alignment: Alignment(x, 0),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / n,
+                  heightFactor: 1,
+                  child: _Lens(
+                    radius: style.dims.navPillRadius,
+                    tint: style.palette.accent,
+                    rim: style.palette.rimLight,
+                    rimWidth: style.dims.rimWidth + 0.4,
+                  ),
                 ),
               ),
-            ),
-            Row(
-              children: [
-                for (var i = 0; i < n; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => onSelected(i),
-                      child: _Entry(item: items[i], active: i == selected),
+              Row(
+                children: [
+                  for (var i = 0; i < n; i++)
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onSelected(i),
+                        child: _Entry(item: items[i], active: i == selected),
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -95,23 +97,18 @@ class _Lens extends StatelessWidget {
         color: rim,
         width: rimWidth,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: glassFilter(blur: 2, saturation: 1.3),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                // bianco con un filo d'arancio solo in basso: l'arancio
-                // sopra l'azzurro darebbe un verde sporco
-                colors: [
-                  Colors.white.withValues(alpha: 0.42),
-                  Color.lerp(Colors.white, tint, 0.5)!.withValues(alpha: 0.2),
-                ],
-              ),
-            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            // bianco con un filo d'arancio solo in basso: l'arancio
+            // sopra l'azzurro darebbe un verde sporco
+            colors: [
+              Colors.white.withValues(alpha: 0.42),
+              Color.lerp(Colors.white, tint, 0.5)!.withValues(alpha: 0.2),
+            ],
           ),
         ),
       ),

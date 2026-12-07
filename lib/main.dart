@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import 'app_shell.dart';
 import 'theme/dark/dark_theme.dart';
 import 'theme/light/light_theme.dart';
 import 'theme/theme_controller.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // carica in anticipo gli shader del vetro
+  await LiquidGlass.precache();
   runApp(const MeteoPecApp());
 }
 
@@ -25,14 +29,17 @@ class MeteoPecApp extends StatelessWidget {
       ),
     );
 
-    return ValueListenableBuilder<bool>(
-      valueListenable: darkMode,
-      builder: (context, dark, _) => MaterialApp(
-        title: 'MeteoPec',
-        debugShowCheckedModeBanner: false,
-        theme: (dark ? darkStyle : lightStyle).themeData(),
-        home: const AppShell(),
-      ),
+    return ListenableBuilder(
+      listenable: Listenable.merge([darkMode, slowPhone]),
+      builder: (context, _) {
+        final base = darkMode.value ? darkStyle : lightStyle;
+        return MaterialApp(
+          title: 'MeteoPec',
+          debugShowCheckedModeBanner: false,
+          theme: base.copyWith(simple: slowPhone.value).themeData(),
+          home: const AppShell(),
+        );
+      },
     );
   }
 }

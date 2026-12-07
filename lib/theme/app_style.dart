@@ -6,10 +6,21 @@ import 'app_palette.dart';
 /// Palette e dimensioni di un tema, agganciate al ThemeData.
 /// Nei widget si legge con `AppStyle.of(context)`.
 class AppStyle extends ThemeExtension<AppStyle> {
-  const AppStyle({required this.palette, required this.dims});
+  const AppStyle({
+    required this.brightness,
+    required this.palette,
+    required this.dims,
+    this.simple = false,
+  });
 
+  /// light: sfondo chiaro, testo scuro. dark: il contrario.
+  final Brightness brightness;
   final AppPalette palette;
   final AppDimensions dims;
+
+  /// modalità telefono lento: niente vetro con rifrazione, niente sfocature,
+  /// solo pannelli semplici semitrasparenti
+  final bool simple;
 
   static AppStyle of(BuildContext context) =>
       Theme.of(context).extension<AppStyle>()!;
@@ -18,10 +29,10 @@ class AppStyle extends ThemeExtension<AppStyle> {
     final c = palette.text;
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: brightness,
       colorScheme: ColorScheme.fromSeed(
         seedColor: palette.skyTop,
-        brightness: Brightness.dark,
+        brightness: brightness,
         primary: palette.accent,
       ),
       scaffoldBackgroundColor: palette.skyTop,
@@ -56,8 +67,17 @@ class AppStyle extends ThemeExtension<AppStyle> {
   }
 
   @override
-  AppStyle copyWith({AppPalette? palette, AppDimensions? dims}) =>
-      AppStyle(palette: palette ?? this.palette, dims: dims ?? this.dims);
+  AppStyle copyWith({
+    Brightness? brightness,
+    AppPalette? palette,
+    AppDimensions? dims,
+    bool? simple,
+  }) => AppStyle(
+    brightness: brightness ?? this.brightness,
+    palette: palette ?? this.palette,
+    dims: dims ?? this.dims,
+    simple: simple ?? this.simple,
+  );
 
   // i temi si scambiano di colpo, senza interpolazione
   @override

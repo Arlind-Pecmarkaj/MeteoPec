@@ -45,6 +45,12 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               _divider(),
               _SwitchRow(
+                label: 'Telefono lento',
+                value: slowPhone.value,
+                onChanged: (v) => slowPhone.value = v,
+              ),
+              _divider(),
+              _SwitchRow(
                 label: 'Avviso pioggia',
                 value: _rain,
                 onChanged: (v) => setState(() => _rain = v),

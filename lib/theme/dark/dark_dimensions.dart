@@ -1,6 +1,6 @@
 import '../app_dimensions.dart';
 
-// Come il tema chiaro, con la sfocatura e la saturazione appena diverse.
+// Per ora uguali al tema chiaro.
 const darkDimensions = AppDimensions(
   screenPadding: 16,
   gap: 14,
@@ -14,11 +14,9 @@ const darkDimensions = AppDimensions(
   navRadius: 36,
   navPillRadius: 30,
   navBottom: 14,
-  panelBlur: 9,
-  barBlur: 7,
-  glassSaturation: 1.2,
   rimWidth: 1.4,
-  edgeBlur: 1.4,
+  edgeBlur: 5,
+  edgeBlurLength: 48,
   tempSize: 96,
   titleSize: 30,
   headingSize: 17,

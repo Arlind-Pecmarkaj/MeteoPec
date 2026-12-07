@@ -5,9 +5,10 @@ class AppPalette {
   const AppPalette({
     required this.skyTop,
     required this.skyBottom,
-    required this.glassStart,
-    required this.glassEnd,
     required this.rimLight,
+    required this.plainStart,
+    required this.plainEnd,
+    required this.plainBorder,
     required this.text,
     required this.textSoft,
     required this.accent,
@@ -20,17 +21,20 @@ class AppPalette {
   final Color skyTop;
   final Color skyBottom;
 
-  /// velo dei pannelli di vetro, dall'angolo in alto a sinistra a quello opposto
-  final Color glassStart;
-  final Color glassEnd;
-
-  /// luce che corre lungo il bordo del vetro, più forte in alto a sinistra
+  /// luce sul bordo della lente che indica la voce selezionata
   final Color rimLight;
 
+  /// pannelli della modalità telefono lento: un velo semplice, senza
+  /// sfocatura né rifrazione. Va dall'angolo in alto a sinistra a quello opposto.
+  final Color plainStart;
+  final Color plainEnd;
+  final Color plainBorder;
+
+  /// testo e icone
   final Color text;
   final Color textSoft;
 
-  /// l'arancio: lente della barra, icone in evidenza, interruttori
+  /// l'arancio: icone in evidenza, interruttori
   final Color accent;
 
   /// macchie colorate dello sfondo

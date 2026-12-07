@@ -13,11 +13,9 @@ class AppDimensions {
     required this.navRadius,
     required this.navPillRadius,
     required this.navBottom,
-    required this.panelBlur,
-    required this.barBlur,
-    required this.glassSaturation,
     required this.rimWidth,
     required this.edgeBlur,
+    required this.edgeBlurLength,
     required this.tempSize,
     required this.titleSize,
     required this.headingSize,
@@ -45,14 +43,13 @@ class AppDimensions {
   final double navPillRadius;
   final double navBottom;
 
-  // vetro
-  final double panelBlur;
-  final double barBlur;
-  final double glassSaturation; // 1 = colori invariati
+  // bordo della lente del selettore
   final double rimWidth;
 
-  // sfocatura sotto le barre quando il contenuto ci scorre dietro
+  // sfocatura del contenuto che scorre sotto le barre: forza di ogni fascia
+  // e lunghezza della zona sfocata oltre il bordo della barra
   final double edgeBlur;
+  final double edgeBlurLength;
 
   // testi
   final double tempSize;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_style.dart';
+import '../widgets/edge_blur.dart';
 import '../widgets/glass_panel.dart';
 
 // Dati finti, giusto per vedere come viene la grafica.
@@ -94,10 +95,45 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _HourlyPanel extends StatelessWidget {
+class _HourlyPanel extends StatefulWidget {
+  @override
+  State<_HourlyPanel> createState() => _HourlyPanelState();
+}
+
+class _HourlyPanelState extends State<_HourlyPanel> {
+  final _controller = ScrollController();
+  bool _left = false;
+  bool _right = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_update);
+  }
+
+  // la sfocatura compare da un lato solo se da quel lato c'è altro da vedere
+  void _update() {
+    final p = _controller.position;
+    final left = p.pixels > 2;
+    final right = p.pixels < p.maxScrollExtent - 2;
+    if (left != _left || right != _right) {
+      setState(() {
+        _left = left;
+        _right = right;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final style = context.style;
     return GlassPanel(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(
@@ -108,30 +144,63 @@ class _HourlyPanel extends StatelessWidget {
             child: Text('PROSSIME ORE', style: text.labelMedium),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 92,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              itemCount: _hours.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 22),
-              itemBuilder: (_, i) {
-                final (hour, icon, temp) = _hours[i];
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(hour, style: text.bodyMedium),
-                    Icon(
-                      icon,
-                      color: i == 0
-                          ? context.style.palette.accent
-                          : context.style.palette.text,
-                      size: 28,
+          // la lista parte a 10 px dal bordo: cosÃ¬ la sfocatura non
+          // sbava sul contorno scuro del vetro
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: SizedBox(
+              height: 92,
+              child: Stack(
+                children: [
+                  ListView.separated(
+                    controller: _controller,
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    itemCount: _hours.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 22),
+                    itemBuilder: (_, i) {
+                      final (hour, icon, temp) = _hours[i];
+                      return Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(hour, style: text.bodyMedium),
+                          Icon(
+                            icon,
+                            color: i == 0
+                                ? style.palette.accent
+                                : style.palette.text,
+                            size: 28,
+                          ),
+                          Text(temp, style: text.titleMedium),
+                        ],
+                      );
+                    },
+                  ),
+                  if (!style.simple && _left)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      child: EdgeBlur(
+                        axis: Axis.horizontal,
+                        size: 30,
+                        maxSigma: style.dims.edgeBlur,
+                      ),
                     ),
-                    Text(temp, style: text.titleMedium),
-                  ],
-                );
-              },
+                  if (!style.simple && _right)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      bottom: 0,
+                      child: EdgeBlur(
+                        axis: Axis.horizontal,
+                        size: 30,
+                        maxSigma: style.dims.edgeBlur,
+                        fromStart: false,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],

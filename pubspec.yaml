@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  liquid_glass_renderer: ^1.0.0-dev.3
   material_ui: ^1.1.0
 
 dev_dependencies:

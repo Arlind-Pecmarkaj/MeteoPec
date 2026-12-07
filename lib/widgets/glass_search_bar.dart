@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_style.dart';
 import 'glass_panel.dart';
 
+/// Barra di ricerca in vetro. Va messa sotto un [LiquidGlassLayer].
 class GlassSearchBar extends StatelessWidget {
   const GlassSearchBar({super.key});
 
@@ -10,36 +11,38 @@ class GlassSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = AppStyle.of(context);
     final text = Theme.of(context).textTheme;
-    return GlassPanel(
+    return GlassSurface(
       radius: style.dims.searchRadius,
-      blur: style.dims.barBlur,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      bar: true,
       child: SizedBox(
         height: style.dims.searchHeight,
-        child: Row(
-          children: [
-            Icon(Icons.search_rounded, color: style.palette.text),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TextField(
-                style: text.bodyLarge,
-                cursorColor: style.palette.accent,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: 'Cerca una città',
-                  hintStyle: text.bodyLarge?.copyWith(
-                    color: style.palette.textSoft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Row(
+            children: [
+              Icon(Icons.search_rounded, color: style.palette.text),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  style: text.bodyLarge,
+                  cursorColor: style.palette.accent,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: 'Cerca una città',
+                    hintStyle: text.bodyLarge?.copyWith(
+                      color: style.palette.textSoft,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Icon(
-              Icons.my_location_rounded,
-              color: style.palette.textSoft,
-              size: 22,
-            ),
-          ],
+              Icon(
+                Icons.my_location_rounded,
+                color: style.palette.textSoft,
+                size: 22,
+              ),
+            ],
+          ),
         ),
       ),
     );

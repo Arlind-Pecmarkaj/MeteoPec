@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+
+import 'app_dimensions.dart';
+import 'app_palette.dart';
+
+/// Palette e dimensioni di un tema, agganciate al ThemeData.
+/// Nei widget si legge con `AppStyle.of(context)`.
+class AppStyle extends ThemeExtension<AppStyle> {
+  const AppStyle({required this.palette, required this.dims});
+
+  final AppPalette palette;
+  final AppDimensions dims;
+
+  static AppStyle of(BuildContext context) =>
+      Theme.of(context).extension<AppStyle>()!;
+
+  ThemeData themeData() {
+    final c = palette.text;
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: palette.skyTop,
+        brightness: Brightness.dark,
+        primary: palette.accent,
+      ),
+      scaffoldBackgroundColor: palette.skyTop,
+      textTheme: TextTheme(
+        displayLarge: TextStyle(
+          fontSize: dims.tempSize,
+          fontWeight: FontWeight.w200,
+          color: c,
+          height: 1,
+        ),
+        titleLarge: TextStyle(
+          fontSize: dims.titleSize,
+          fontWeight: FontWeight.w500,
+          color: c,
+        ),
+        titleMedium: TextStyle(
+          fontSize: dims.headingSize,
+          fontWeight: FontWeight.w600,
+          color: c,
+        ),
+        bodyLarge: TextStyle(fontSize: dims.headingSize - 1, color: c),
+        bodyMedium: TextStyle(fontSize: dims.bodySize, color: c),
+        labelMedium: TextStyle(
+          fontSize: dims.labelSize,
+          letterSpacing: 0.6,
+          fontWeight: FontWeight.w600,
+          color: palette.textSoft,
+        ),
+      ),
+      extensions: [this],
+    );
+  }
+
+  @override
+  AppStyle copyWith({AppPalette? palette, AppDimensions? dims}) =>
+      AppStyle(palette: palette ?? this.palette, dims: dims ?? this.dims);
+
+  // i temi si scambiano di colpo, senza interpolazione
+  @override
+  AppStyle lerp(AppStyle? other, double t) => t < 0.5 ? this : (other ?? this);
+}
+
+extension AppStyleContext on BuildContext {
+  AppStyle get style => AppStyle.of(this);
+}

@@ -1,66 +1,210 @@
 import 'package:flutter/material.dart';
 
+import '../models/city.dart';
+import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
+import '../utils/format.dart';
 import '../widgets/glass_panel.dart';
 
-const _cities = [
-  ('Roma', 'Sereno', 24, Icons.wb_sunny_rounded),
-  ('Milano', 'Nuvoloso', 17, Icons.cloud_rounded),
-  ('Napoli', 'Poco nuvoloso', 22, Icons.wb_cloudy_rounded),
-  ('Torino', 'Pioggia leggera', 14, Icons.water_drop_rounded),
-  ('Palermo', 'Sereno', 26, Icons.wb_sunny_rounded),
-];
-
+/// Le città preferite, ognuna con il meteo attuale.
+/// Tocco: si apre nella Home. Scorrimento verso sinistra: si toglie, con la
+/// possibilità di annullare. Le città si aggiungono dalla barra di ricerca.
 class CitiesPage extends StatelessWidget {
-  const CitiesPage({super.key, required this.padding});
+  const CitiesPage({super.key, required this.padding, required this.onOpen});
 
   final EdgeInsets padding;
 
+  /// chiamata dopo aver selezionato una città, per passare alla Home
+  final VoidCallback onOpen;
+
   @override
   Widget build(BuildContext context) {
+    final controller = WeatherScope.of(context);
     final text = Theme.of(context).textTheme;
-    return ListView(
-      padding: padding,
-      children: [
-        const SizedBox(height: 12),
-        Text('Le tue città', style: text.titleLarge),
-        const SizedBox(height: 16),
-        for (final (name, condition, temp, icon) in _cities) ...[
-          GlassPanel(
-            radius: 24,
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 32,
-                  color: temp >= 24
-                      ? context.style.palette.accent
-                      : context.style.palette.text,
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    final cities = controller.cities;
+
+    return RefreshIndicator(
+      onRefresh: controller.refreshAll,
+      edgeOffset: padding.top,
+      color: context.style.palette.accent,
+      child: ListView(
+        padding: padding,
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          const SizedBox(height: 12),
+          Text('Le tue città', style: text.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            cities.isEmpty
+                ? 'Non segui ancora nessuna città: cercane una nella barra in alto.'
+                : 'Tocca per aprire, scorri a sinistra per togliere.',
+            style: text.bodyMedium,
+          ),
+          const SizedBox(height: 16),
+          for (var i = 0; i < cities.length; i++) ...[
+            Dismissible(
+              key: ValueKey(cities[i].id),
+              direction: DismissDirection.endToStart,
+              background: _DeleteBackground(),
+              onDismissed: (_) => _remove(context, controller, cities[i], i),
+              child: _CityTile(
+                city: cities[i],
+                selected: cities[i] == controller.selected,
+                onTap: () {
+                  controller.select(cities[i]);
+                  onOpen();
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ),
+    );
+  }
+
+  void _remove(
+    BuildContext context,
+    WeatherController controller,
+    City city,
+    int index,
+  ) {
+    controller.remove(city);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('${city.name} tolta dalle tue città'),
+        behavior: SnackBarBehavior.floating,
+        // sopra la barra di navigazione
+        margin: EdgeInsets.fromLTRB(16, 0, 16, padding.bottom - 12),
+        action: SnackBarAction(
+          label: 'Annulla',
+          onPressed: () => controller.restore(city, index),
+        ),
+      ),
+    );
+  }
+}
+
+class _DeleteBackground extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Container(
+    alignment: Alignment.centerRight,
+    padding: const EdgeInsets.only(right: 28),
+    decoration: BoxDecoration(
+      color: const Color(0xCCE5484D),
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+  );
+}
+
+class _CityTile extends StatelessWidget {
+  const _CityTile({
+    required this.city,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final City city;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = WeatherScope.of(context);
+    final state = controller.weatherOf(city);
+    final w = state.weather;
+    final text = Theme.of(context).textTheme;
+    final p = context.style.palette;
+
+    final IconData icon;
+    final String condition;
+    if (w != null) {
+      icon = w.current.code.icon(isDay: w.current.isDay);
+      condition = w.current.code.description;
+    } else {
+      icon = Icons.cloud_queue_rounded;
+      condition = state.error ?? 'Caricamento…';
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: GlassPanel(
+        radius: 24,
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 32,
+              color: w != null && w.current.code.isSunny && w.current.isDay
+                  ? p.accent
+                  : p.text,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(name, style: text.titleMedium),
-                      const SizedBox(height: 2),
-                      Text(condition, style: text.bodyMedium),
+                      Flexible(
+                        child: Text(
+                          city.name,
+                          style: text.titleMedium,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (selected) ...[
+                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.location_on_rounded,
+                          size: 16,
+                          color: p.accent,
+                        ),
+                      ],
                     ],
                   ),
-                ),
-                Text(
-                  '$temp°',
-                  style: text.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w300,
-                    fontSize: 36,
+                  const SizedBox(height: 2),
+                  Text(
+                    condition,
+                    style: text.bodyMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
+                  if (w != null)
+                    Text(
+                      'Max ${formatTemp(w.today.max, fahrenheit: controller.fahrenheit)}'
+                      '  Min ${formatTemp(w.today.min, fahrenheit: controller.fahrenheit)}',
+                      style: text.labelMedium,
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-        ],
-      ],
+            if (w != null)
+              Text(
+                formatTemp(
+                  w.current.temperature,
+                  fahrenheit: controller.fahrenheit,
+                ),
+                style: text.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w300,
+                  fontSize: 36,
+                ),
+              )
+            else if (state.loading)
+              SizedBox.square(
+                dimension: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: p.accent,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

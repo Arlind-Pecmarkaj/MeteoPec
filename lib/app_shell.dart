@@ -28,11 +28,34 @@ class _AppShellState extends State<AppShell> {
 
   int _index = 0;
 
+  /// testo della ricerca: se non è vuoto la tendina dei risultati è aperta
+  final _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _goHome() => setState(() => _index = 0);
+
+  void _closeSearch() {
+    _search.clear();
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final safe = MediaQuery.of(context).padding;
     final style = AppStyle.of(context);
     final d = style.dims;
+    final searching = _search.text.trim().length >= 2;
 
     // spazio che le pagine lasciano sopra e sotto per le due barre
     final topBar = safe.top + d.searchTop + d.searchHeight;
@@ -54,9 +77,29 @@ class _AppShellState extends State<AppShell> {
               index: _index,
               children: [
                 PageGlass(child: HomePage(padding: pagePadding)),
-                PageGlass(child: CitiesPage(padding: pagePadding)),
+                PageGlass(
+                  child: CitiesPage(padding: pagePadding, onOpen: _goHome),
+                ),
                 PageGlass(child: SettingsPage(padding: pagePadding)),
               ],
+            ),
+          ),
+          // con la ricerca aperta la pagina sotto si scurisce: toccandola
+          // la ricerca si chiude. Il velo resta sempre nell'albero e cambia
+          // solo opacità: se comparisse e sparisse, i figli dello Stack
+          // dopo di lui cambierebbero posizione e Flutter ricreerebbe la
+          // barra di ricerca, chiudendo la tastiera a metà parola.
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: !searching,
+              child: GestureDetector(
+                onTap: _closeSearch,
+                child: AnimatedOpacity(
+                  opacity: searching ? 1 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: const ColoredBox(color: Color(0x40000000)),
+                ),
+              ),
             ),
           ),
           // sfocatura progressiva sotto le due barre
@@ -91,7 +134,10 @@ class _AppShellState extends State<AppShell> {
                     top: safe.top + d.searchTop,
                     left: d.screenPadding,
                     right: d.screenPadding,
-                    child: const GlassSearchBar(),
+                    child: GlassSearchBar(
+                      controller: _search,
+                      onSelected: _goHome,
+                    ),
                   ),
                   Positioned(
                     bottom: safe.bottom + d.navBottom,
@@ -100,7 +146,10 @@ class _AppShellState extends State<AppShell> {
                     child: GlassNavBar(
                       items: _items,
                       selected: _index,
-                      onSelected: (i) => setState(() => _index = i),
+                      onSelected: (i) {
+                        _closeSearch();
+                        setState(() => _index = i);
+                      },
                     ),
                   ),
                 ],

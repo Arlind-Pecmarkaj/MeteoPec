@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- le previsioni arrivano da Open-Meteo via HTTP -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="meteo_pec"
+        android:label="MeteoPec"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

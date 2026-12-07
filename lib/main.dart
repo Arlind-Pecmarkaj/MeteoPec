@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import 'app_shell.dart';
+import 'services/storage.dart';
+import 'services/weather_api.dart';
+import 'state/weather_controller.dart';
 import 'theme/dark/dark_theme.dart';
 import 'theme/light/light_theme.dart';
 import 'theme/theme_controller.dart';
@@ -11,7 +14,19 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // carica in anticipo gli shader del vetro
   await LiquidGlass.precache();
-  runApp(const MeteoPecApp());
+
+  // impostazioni salvate: si leggono prima di disegnare, così il tema
+  // scuro non "lampeggia" chiaro all'avvio
+  final storage = await Storage.open();
+  darkMode.value = storage.getBool('dark');
+  slowPhone.value = storage.getBool('slow');
+  darkMode.addListener(() => storage.setBool('dark', darkMode.value));
+  slowPhone.addListener(() => storage.setBool('slow', slowPhone.value));
+
+  final controller = WeatherController(api: WeatherApi(), storage: storage)
+    ..init();
+
+  runApp(WeatherScope(controller: controller, child: const MeteoPecApp()));
 }
 
 class MeteoPecApp extends StatelessWidget {

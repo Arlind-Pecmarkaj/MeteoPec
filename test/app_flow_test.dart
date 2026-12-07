@@ -1,0 +1,119 @@
+// Prova i flussi dell'interfaccia senza telefono e senza rete: il client HTTP
+// è finto (MockClient) e risponde con due risposte vere di Open-Meteo
+// salvate in test/fixtures.
+
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:meteo_pec/main.dart';
+import 'package:meteo_pec/services/storage.dart';
+import 'package:meteo_pec/services/weather_api.dart';
+import 'package:meteo_pec/state/weather_controller.dart';
+import 'package:meteo_pec/theme/theme_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  final search = File('test/fixtures/search_bolo.json').readAsStringSync();
+  final forecast = File('test/fixtures/forecast.json').readAsStringSync();
+
+  final client = MockClient((req) async {
+    final body = req.url.host.startsWith('geocoding') ? search : forecast;
+    return http.Response(
+      body,
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+  });
+
+  testWidgets('cerca, aggiunge, apre, toglie e rimette una città', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    // vetro semplice: niente shader, che nei test non ci sono
+    slowPhone.value = true;
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+
+    final storage = await Storage.open();
+    final controller = WeatherController(
+      api: WeatherApi(client: client),
+      storage: storage,
+    );
+    await tester.runAsync(() async => controller.init());
+
+    await tester.pumpWidget(
+      WeatherScope(controller: controller, child: const MeteoPecApp()),
+    );
+    await tester.runAsync(() => controller.refreshAll());
+    await tester.pumpAndSettle();
+
+    // 1. alla prima apertura c'è Roma con le previsioni
+    expect(find.text('Roma'), findsOneWidget);
+    expect(find.text('PROSSIME 24 ORE'), findsOneWidget);
+    expect(find.text('PROSSIMI 7 GIORNI'), findsOneWidget);
+
+    // 2. ricerca: dopo la pausa compare Bologna nella tendina
+    await tester.enterText(find.byType(TextField), 'Bolo');
+    await tester.pump(const Duration(milliseconds: 400));
+    await settle(tester);
+    expect(find.text('Bologna'), findsWidgets);
+
+    // 3. tocco sul risultato: Bologna diventa la città della Home
+    await tester.tap(find.text('Bologna').first);
+    await settle(tester);
+    expect(controller.selected?.name, 'Bologna');
+    expect(find.text('Bologna'), findsOneWidget); // titolo della Home
+    expect(find.text('PROSSIME 24 ORE'), findsOneWidget);
+
+    // 4. pagina Città: ci sono tutte e due
+    await tester.tap(find.text('Città'));
+    await tester.pumpAndSettle();
+    expect(find.text('Le tue città'), findsOneWidget);
+    expect(find.text('Roma'), findsOneWidget);
+    expect(find.text('Bologna'), findsOneWidget);
+
+    // 5. scorrendo a sinistra Roma sparisce...
+    await tester.drag(find.text('Roma'), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Roma'), findsNothing);
+    expect(controller.cities.map((c) => c.name), ['Bologna']);
+
+    // ...e con "Annulla" torna al suo posto
+    await tester.tap(find.text('Annulla'));
+    await settle(tester);
+    expect(controller.cities.map((c) => c.name), ['Roma', 'Bologna']);
+
+    // 6. i preferiti sono stati salvati sul "disco"
+    expect(storage.loadCities()?.map((c) => c.name), ['Roma', 'Bologna']);
+
+    // 7. °F: la temperatura cambia unità
+    controller.fahrenheit = true;
+    await tester.pumpAndSettle();
+    expect(storage.getBool('fahrenheit'), isTrue);
+
+    // 8. pagina Impostazioni: si apre senza testo che esce dai pannelli
+    // (un overflow farebbe fallire il test)
+    await tester.tap(find.text('Impostazioni').last);
+    await tester.pumpAndSettle();
+    expect(find.text('MeteoPec 0.2'), findsOneWidget);
+
+    // chiude la SnackBar e i suoi timer prima della fine del test
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+}
+
+/// Lascia finire le richieste HTTP finte: alterna un po' di tempo vero (per
+/// i Future del client) e dei frame (per i Future nati nel tempo finto dei
+/// test), poi aspetta che le animazioni si fermino.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.pumpAndSettle();
+}

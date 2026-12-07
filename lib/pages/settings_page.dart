@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../theme/theme_controller.dart';
 import '../widgets/glass_panel.dart';
@@ -14,14 +15,14 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  // per ora gli interruttori non salvano niente, tranne il tema scuro che
-  // cambia subito l'aspetto dell'app
-  bool _fahrenheit = false;
+  // °F, tema scuro e telefono lento vengono salvati sul dispositivo.
+  // L'avviso pioggia per ora è solo un interruttore, senza notifiche.
   bool _rain = true;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final weather = WeatherScope.of(context);
     return ListView(
       padding: widget.padding,
       children: [
@@ -34,8 +35,8 @@ class _SettingsPageState extends State<SettingsPage> {
             children: [
               _SwitchRow(
                 label: 'Temperatura in °F',
-                value: _fahrenheit,
-                onChanged: (v) => setState(() => _fahrenheit = v),
+                value: weather.fahrenheit,
+                onChanged: (v) => weather.fahrenheit = v,
               ),
               _divider(),
               _SwitchRow(
@@ -61,11 +62,26 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 14),
         GlassPanel(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Informazioni', style: text.titleMedium),
-              const Spacer(),
-              Text('MeteoPec 0.1', style: text.bodyMedium),
+              Row(
+                children: [
+                  Text('Informazioni', style: text.titleMedium),
+                  const SizedBox(width: 12),
+                  // Expanded: su schermi stretti il testo va a capo invece
+                  // di uscire dal pannello
+                  Expanded(
+                    child: Text(
+                      'MeteoPec 0.2',
+                      style: text.bodyMedium,
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text('Dati meteo: Open-Meteo.com', style: text.bodyMedium),
             ],
           ),
         ),

@@ -17,13 +17,13 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 
 ### Meteo
 
-- [ ] Meteo attuale: temperatura, temperatura percepita, condizioni, vento, umidità, pressione, indice UV
-- [ ] Previsione oraria per le prossime 24 ore
-- [ ] Previsione per i prossimi 7 giorni con minima e massima
-- [ ] Alba e tramonto
+- [x] Meteo attuale: temperatura, temperatura percepita, condizioni, vento, umidità, pressione, indice UV
+- [x] Previsione oraria per le prossime 24 ore
+- [x] Previsione per i prossimi 7 giorni con minima e massima
+- [x] Alba e tramonto
 - [ ] Posizione corrente tramite GPS
-- [ ] Ricerca di una città per nome
-- [ ] Lista di città preferite, con possibilità di aggiungerle e toglierle
+- [x] Ricerca di una città per nome
+- [x] Lista di città preferite, con possibilità di aggiungerle e toglierle
 - [ ] Cambio di unità (°C/°F, km/h/mph)
 
 ### Interfaccia
@@ -38,10 +38,10 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 
 ### Dati e persistenza
 
-- [ ] Dati da un servizio meteo remoto via HTTP (Open-Meteo, non serve una chiave)
-- [ ] Geocoding delle città con lo stesso servizio
-- [ ] Salvataggio sul dispositivo di preferiti, unità e tema
-- [ ] Cache dell'ultimo meteo scaricato, così l'app mostra qualcosa anche senza rete
+- [x] Dati da un servizio meteo remoto via HTTP (Open-Meteo, non serve una chiave)
+- [x] Geocoding delle città con lo stesso servizio
+- [x] Salvataggio sul dispositivo di preferiti, unità e tema
+- [x] Cache dell'ultimo meteo scaricato, così l'app mostra qualcosa anche senza rete
 - [ ] Gestione degli errori di rete e dei permessi di posizione negati
 
 ## Schermate
@@ -58,4 +58,8 @@ Da aggiungere.
 
 ## Come avviarla
 
-Da aggiungere quando c'è qualcosa da avviare.
+```
+flutter pub get
+flutter test   # prova API e modelli (serve internet)
+flutter run
+```

@@ -4,7 +4,6 @@ import '../models/weather.dart';
 import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../utils/format.dart';
-import '../widgets/edge_blur.dart';
 import '../widgets/glass_panel.dart';
 
 /// Meteo della città selezionata: attuale, prossime ore, 7 giorni e dettagli.
@@ -250,6 +249,9 @@ class _HourlyPanel extends StatefulWidget {
 }
 
 class _HourlyPanelState extends State<_HourlyPanel> {
+  /// px su cui le ore svaniscono ai lati
+  static const _fadeWidth = 32.0;
+
   final _controller = ScrollController();
   bool _left = false;
   bool _right = true;
@@ -260,7 +262,7 @@ class _HourlyPanelState extends State<_HourlyPanel> {
     _controller.addListener(_update);
   }
 
-  // la sfocatura compare da un lato solo se da quel lato c'è altro da vedere
+  // la sfumatura compare da un lato solo se da quel lato c'è altro da vedere
   void _update() {
     final p = _controller.position;
     final left = p.pixels > 2;
@@ -294,78 +296,68 @@ class _HourlyPanelState extends State<_HourlyPanel> {
             child: Text('PROSSIME 24 ORE', style: text.labelMedium),
           ),
           const SizedBox(height: 12),
-          // la lista parte a 10 px dal bordo: così la sfocatura non
-          // sbava sul contorno scuro del vetro
+          // la lista parte a 10 px dal bordo, così la sfumatura finisce prima
+          // del contorno del vetro
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: SizedBox(
               height: 108,
-              // una sola copia dello schermo per le due sfocature laterali
-              child: BackdropGroup(
-                child: Stack(
-                  children: [
-                    ListView.separated(
-                      controller: _controller,
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      itemCount: hours.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 20),
-                      itemBuilder: (_, i) {
-                        final h = hours[i];
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              i == 0 ? 'Ora' : twoDigits(h.time.hour),
-                              style: text.bodyMedium,
-                            ),
-                            Icon(
-                              h.code.icon(isDay: h.isDay),
-                              color: h.code.isSunny && h.isDay
-                                  ? style.palette.accent
-                                  : style.palette.text,
-                              size: 28,
-                            ),
-                            // probabilità di pioggia, solo se vale la pena
-                            Text(
-                              h.rainChance >= 20 ? '${h.rainChance}%' : '',
-                              style: text.labelMedium,
-                            ),
-                            Text(
-                              formatTemp(
-                                h.temperature,
-                                fahrenheit: widget.fahrenheit,
-                              ),
-                              style: text.titleMedium,
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    if (!style.simple && _left)
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        bottom: 0,
-                        child: EdgeBlur(
-                          axis: Axis.horizontal,
-                          size: 30,
-                          maxSigma: style.dims.edgeBlur,
+              // ai lati le ore svaniscono nel vetro: si capisce che la lista
+              // continua. Prima c'era una sfocatura, ma in una striscia così
+              // stretta le fasce si vedevano e le icone sembravano disegnate
+              // male. Questa maschera è sul contenuto normale (non su una
+              // sfocatura dello sfondo), quindi funziona anche su Impeller.
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) {
+                  final fade = (_fadeWidth / rect.width).clamp(0.0, 0.5);
+                  return LinearGradient(
+                    colors: [
+                      _left ? Colors.transparent : Colors.white,
+                      Colors.white,
+                      Colors.white,
+                      _right ? Colors.transparent : Colors.white,
+                    ],
+                    stops: [0, fade, 1 - fade, 1],
+                  ).createShader(rect);
+                },
+                child: ListView.separated(
+                  controller: _controller,
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  itemCount: hours.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 20),
+                  itemBuilder: (_, i) {
+                    final h = hours[i];
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          i == 0 ? 'Ora' : twoDigits(h.time.hour),
+                          style: text.bodyMedium,
                         ),
-                      ),
-                    if (!style.simple && _right)
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        bottom: 0,
-                        child: EdgeBlur(
-                          axis: Axis.horizontal,
-                          size: 30,
-                          maxSigma: style.dims.edgeBlur,
-                          fromStart: false,
+                        Icon(
+                          h.code.icon(isDay: h.isDay),
+                          color: h.code.isSunny && h.isDay
+                              ? style.palette.accent
+                              : style.palette.text,
+                          size: 28,
                         ),
-                      ),
-                  ],
+                        // probabilità di pioggia, solo se vale la pena
+                        Text(
+                          h.rainChance >= 20 ? '${h.rainChance}%' : '',
+                          style: text.labelMedium,
+                        ),
+                        Text(
+                          formatTemp(
+                            h.temperature,
+                            fahrenheit: widget.fahrenheit,
+                          ),
+                          style: text.titleMedium,
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),

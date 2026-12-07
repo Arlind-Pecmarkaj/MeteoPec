@@ -30,6 +30,18 @@ class _AppShellState extends State<AppShell> {
 
   int _index = 0;
 
+  /// Per ogni pagina: quanto è "pieno" il bordo in alto e in basso, da 0 a 1.
+  /// 0 in alto vuol dire pagina ferma in cima: sotto la barra di ricerca non
+  /// c'è niente da nascondere e la sfocatura resterebbe solo a coprire il
+  /// nome della città e la luna. In basso 0 vuol dire fine della lista.
+  final _edges = List.generate(
+    _items.length,
+    (_) => ValueNotifier<(double, double)>((0, 1)),
+  );
+
+  /// px di scorrimento in cui la sfocatura passa da spenta a piena
+  static const _edgeRamp = 40.0;
+
   /// testo della ricerca: se non è vuoto la tendina dei risultati è aperta
   final _search = TextEditingController();
 
@@ -42,8 +54,32 @@ class _AppShellState extends State<AppShell> {
   @override
   void dispose() {
     _search.dispose();
+    for (final e in _edges) {
+      e.dispose();
+    }
     super.dispose();
   }
+
+  /// Avvolge la pagina [i] per seguire il suo scorrimento verticale. Conta
+  /// solo la lista della pagina (depth 0), non quelle orizzontali dentro.
+  Widget _tracked(int i, Widget page) => NotificationListener<Notification>(
+    onNotification: (n) {
+      final ScrollMetrics m;
+      if (n is ScrollNotification && n.depth == 0) {
+        m = n.metrics;
+      } else if (n is ScrollMetricsNotification && n.depth == 0) {
+        m = n.metrics;
+      } else {
+        return false;
+      }
+      if (m.axis != Axis.vertical) return false;
+      final top = (m.pixels / _edgeRamp).clamp(0.0, 1.0);
+      final bottom = (m.extentAfter / _edgeRamp).clamp(0.0, 1.0);
+      if (_edges[i].value != (top, bottom)) _edges[i].value = (top, bottom);
+      return false;
+    },
+    child: page,
+  );
 
   void _goHome() => setState(() => _index = 0);
 
@@ -91,11 +127,23 @@ class _AppShellState extends State<AppShell> {
                 child: IndexedStack(
                   index: _index,
                   children: [
-                    PageGlass(child: HomePage(padding: pagePadding)),
-                    PageGlass(
-                      child: CitiesPage(padding: pagePadding, onOpen: _goHome),
+                    _tracked(
+                      0,
+                      PageGlass(child: HomePage(padding: pagePadding)),
                     ),
-                    PageGlass(child: SettingsPage(padding: pagePadding)),
+                    _tracked(
+                      1,
+                      PageGlass(
+                        child: CitiesPage(
+                          padding: pagePadding,
+                          onOpen: _goHome,
+                        ),
+                      ),
+                    ),
+                    _tracked(
+                      2,
+                      PageGlass(child: SettingsPage(padding: pagePadding)),
+                    ),
                   ],
                 ),
               ),
@@ -124,29 +172,36 @@ class _AppShellState extends State<AppShell> {
               Positioned.fill(
                 child: style.simple
                     ? const SizedBox.shrink()
-                    : BackdropGroup(
-                        child: Stack(
-                          children: [
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: EdgeBlur(
-                                size: topBar + d.edgeBlurLength,
-                                maxSigma: d.edgeBlur,
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              left: 0,
-                              right: 0,
-                              child: EdgeBlur(
-                                size: bottomBar + d.edgeBlurLength,
-                                maxSigma: d.edgeBlur,
-                                fromStart: false,
-                              ),
-                            ),
-                          ],
+                    : ValueListenableBuilder(
+                        valueListenable: _edges[_index],
+                        builder: (context, edges, _) => BackdropGroup(
+                          child: Stack(
+                            children: [
+                              if (edges.$1 > 0)
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: EdgeBlur(
+                                    size: topBar + d.edgeBlurLength,
+                                    solid: topBar,
+                                    maxSigma: d.edgeBlur * edges.$1,
+                                  ),
+                                ),
+                              if (edges.$2 > 0)
+                                Positioned(
+                                  bottom: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: EdgeBlur(
+                                    size: bottomBar + d.edgeBlurLength,
+                                    solid: bottomBar,
+                                    maxSigma: d.edgeBlur * edges.$2,
+                                    fromTop: false,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
               ),

@@ -9,11 +9,14 @@ import 'state/weather_controller.dart';
 import 'theme/dark/dark_theme.dart';
 import 'theme/light/light_theme.dart';
 import 'theme/theme_controller.dart';
+import 'widgets/edge_blur.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // carica in anticipo gli shader del vetro
   await LiquidGlass.precache();
+  // e quello della sfocatura sotto le barre
+  await EdgeBlur.load();
 
   // impostazioni salvate: si leggono prima di disegnare, così il tema
   // scuro non "lampeggia" chiaro all'avvio

@@ -1,86 +1,102 @@
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-/// Sfocatura progressiva lungo un bordo: più ci si avvicina al bordo più
-/// il contenuto che ci scorre sotto è sfocato.
+/// Sfocatura progressiva sotto una barra in alto o in basso: più ci si
+/// avvicina alla barra più il contenuto che ci scorre sotto è sfocato.
 ///
-/// Si ottiene sovrapponendo [steps] fasce sempre più corte, ognuna con una
-/// sfocatura un po' più forte della precedente: dove si sovrappongono vince
-/// la più corta, che è sopra. Così la sfocatura sale a gradini da
-/// `maxSigma / steps` fino a [maxSigma] vicino al bordo.
+/// La zona ha due parti: [solid], attaccata al bordo dello schermo e
+/// sfocata al massimo (è coperta dalla barra), e il resto fino a [size],
+/// dove la sfocatura cala fino a zero.
 ///
-/// Prestazioni: ogni BackdropFilter normale rilegge lo schermo (su Impeller
-/// è una copia a schermo intero). Le fasce usano invece
-/// [BackdropFilter.grouped]: leggono tutte la stessa copia, fatta una volta
-/// sola dal [BackdropGroup] più vicino. Per questo EdgeBlur va messo dentro
-/// un BackdropGroup; due EdgeBlur nello stesso gruppo condividono la copia.
+/// La fa uno shader (shaders/edge_blur.frag) che sfoca ogni pixel con una
+/// forza diversa a seconda dell'altezza, quindi la sfumatura è continua.
+/// Prima la zona era divisa in fasce con sfocature diverse, ma il passaggio
+/// da una fascia all'altra si vedeva sempre come una riga sul testo; e una
+/// maschera a gradiente sopra una sfocatura normale su Impeller non
+/// funziona (ShaderMask cancella il BackdropFilter invece di sfumarlo).
 ///
-/// [axis] è la direzione del bordo: verticale per le barre in alto e in
-/// basso, orizzontale per le liste a scorrimento laterale. [size] è l'altezza
-/// (o la larghezza) della zona sfocata.
+/// Lo shader è una gaussiana in una direzione: ne servono due in fila,
+/// orizzontale e verticale, unite con [ui.ImageFilter.compose].
+///
+/// Il widget va messo attaccato al bordo superiore o inferiore dello
+/// schermo: lo shader lavora in coordinate dello schermo e la posizione
+/// della zona si calcola dalla dimensione dello schermo.
+///
+/// Prestazioni: usa [BackdropFilter.grouped], quindi va messo dentro un
+/// [BackdropGroup]; due EdgeBlur nello stesso gruppo condividono la stessa
+/// copia dello schermo.
 class EdgeBlur extends StatelessWidget {
   const EdgeBlur({
     super.key,
     required this.size,
     required this.maxSigma,
-    this.axis = Axis.vertical,
-    this.fromStart = true,
-    this.steps = 6,
-  });
+    this.solid = 0,
+    this.fromTop = true,
+  }) : assert(solid >= 0 && solid < size);
 
   final double size;
   final double maxSigma;
-  final Axis axis;
 
-  /// true: la zona parte da sopra (o da sinistra); false: da sotto (o da destra)
-  final bool fromStart;
-  final int steps;
+  /// parte vicina al bordo sfocata al massimo, senza sfumatura
+  final double solid;
+
+  /// true: zona attaccata al bordo in alto; false: al bordo in basso
+  final bool fromTop;
+
+  static ui.FragmentProgram? _program;
+
+  /// Carica lo shader, una volta all'avvio. Se non si può (per esempio nei
+  /// test, che non usano Impeller) le sfocature semplicemente non compaiono.
+  static Future<void> load() async {
+    if (!ui.ImageFilter.isShaderFilterSupported) return;
+    try {
+      _program = await ui.FragmentProgram.fromAsset('shaders/edge_blur.frag');
+    } catch (_) {
+      _program = null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final vertical = axis == Axis.vertical;
-    final unit = maxSigma / steps;
+    final program = _program;
+    if (program == null || maxSigma <= 0) return const SizedBox.shrink();
+
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final height = MediaQuery.sizeOf(context).height;
+    // in pixel fisici, come le coordinate dello shader
+    final edge = (fromTop ? solid : height - solid) * dpr;
+    final end = (fromTop ? size : height - size) * dpr;
+
+    ui.FragmentShader pass(double dx, double dy) => program.fragmentShader()
+      // 0 e 1 sono la dimensione della texture: li imposta Flutter
+      ..setFloat(2, edge)
+      ..setFloat(3, end)
+      ..setFloat(4, maxSigma * dpr)
+      ..setFloat(5, dx)
+      ..setFloat(6, dy);
+
+    final filter = ui.ImageFilter.compose(
+      outer: ui.ImageFilter.shader(
+        pass(0, 1),
+        filterQuality: FilterQuality.low,
+      ),
+      inner: ui.ImageFilter.shader(
+        pass(1, 0),
+        filterQuality: FilterQuality.low,
+      ),
+    );
+
     return IgnorePointer(
       child: SizedBox(
-        width: vertical ? null : size,
-        height: vertical ? size : null,
-        child: Stack(
-          children: [
-            // dalla fascia più lunga e meno sfocata alla più corta e più
-            // sfocata, che sta sopra a tutte
-            for (var i = 0; i < steps; i++)
-              _band(vertical, size * (steps - i) / steps, unit * (i + 1)),
-          ],
+        height: size,
+        child: ClipRect(
+          child: BackdropFilter.grouped(
+            filter: filter,
+            child: const SizedBox.expand(),
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _band(bool vertical, double length, double sigma) {
-    final band = ClipRect(
-      child: BackdropFilter.grouped(
-        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: const SizedBox.expand(),
-      ),
-    );
-    if (vertical) {
-      return Positioned(
-        top: fromStart ? 0 : null,
-        bottom: fromStart ? null : 0,
-        left: 0,
-        right: 0,
-        height: length,
-        child: band,
-      );
-    }
-    return Positioned(
-      left: fromStart ? 0 : null,
-      right: fromStart ? null : 0,
-      top: 0,
-      bottom: 0,
-      width: length,
-      child: band,
     );
   }
 }

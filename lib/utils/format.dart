@@ -20,6 +20,25 @@ const _weekdays = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 String formatDay(DateTime date, {bool today = false}) =>
     today ? 'Oggi' : _weekdays[date.weekday - 1];
 
+const _months = [
+  'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', //
+  'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
+];
+
+const _weekdaysLong = [
+  'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', //
+  'Domenica',
+];
+
+/// "9 dic"
+String formatShortDate(DateTime date) =>
+    '${date.day} ${_months[date.month - 1].substring(0, 3)}';
+
+/// "Martedì 9 dicembre"
+String formatLongDate(DateTime date) =>
+    '${_weekdaysLong[date.weekday - 1]} ${date.day} '
+    '${_months[date.month - 1]}';
+
 /// "adesso", "5 min fa", "2 ore fa", "ieri"...
 String formatAgo(DateTime t) {
   final d = DateTime.now().difference(t);

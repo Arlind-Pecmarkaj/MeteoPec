@@ -47,4 +47,7 @@ class WeatherCode {
 
   /// sole pieno: l'icona si colora d'arancio
   bool get isSunny => value <= 1;
+
+  /// neve, nevischio o rovesci di neve
+  bool get isSnow => (value >= 71 && value <= 77) || value == 85 || value == 86;
 }

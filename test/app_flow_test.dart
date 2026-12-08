@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:meteo_pec/main.dart';
+import 'package:meteo_pec/pages/home_page.dart';
+import 'package:meteo_pec/pages/settings_page.dart';
 import 'package:meteo_pec/services/storage.dart';
 import 'package:meteo_pec/services/weather_api.dart';
 import 'package:meteo_pec/state/weather_controller.dart';
@@ -50,9 +52,42 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. alla prima apertura c'è Roma con le previsioni
+    // (la prima schermata è il cielo: il resto è più in basso)
     expect(find.text('Roma'), findsOneWidget);
-    expect(find.text('PROSSIME 24 ORE'), findsOneWidget);
-    expect(find.text('PROSSIMI 7 GIORNI'), findsOneWidget);
+    final homeList = find
+        .descendant(
+          of: find.byType(HomePage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('PROSSIME 24 ORE'),
+      200,
+      scrollable: homeList,
+    );
+    expect(find.text('OGGI'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('PROSSIMI 7 GIORNI'),
+      200,
+      scrollable: homeList,
+    );
+
+    // 1b. toccando un giorno si apre il dettaglio, e col tasto si torna
+    final secondDay = find.byIcon(Icons.chevron_right_rounded).at(1);
+    await tester.ensureVisible(secondDay);
+    await tester.pumpAndSettle();
+    await tester.tap(secondDay);
+    await tester.pumpAndSettle();
+    expect(find.text('ORA PER ORA'), findsOneWidget);
+    expect(find.textContaining(' dicembre'), findsOneWidget);
+    await tester.tap(find.byTooltip('Indietro'));
+    await tester.pumpAndSettle();
+    expect(find.text('ORA PER ORA'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Roma'),
+      -300,
+      scrollable: homeList,
+    );
 
     // 2. ricerca: dopo la pausa compare Bologna nella tendina
     await tester.enterText(find.byType(TextField), 'Bolo');
@@ -65,7 +100,6 @@ void main() {
     await settle(tester);
     expect(controller.selected?.name, 'Bologna');
     expect(find.text('Bologna'), findsOneWidget); // titolo della Home
-    expect(find.text('PROSSIME 24 ORE'), findsOneWidget);
 
     // 4. pagina Città: ci sono tutte e due
     await tester.tap(find.text('Città'));
@@ -93,14 +127,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(storage.getBool('fahrenheit'), isTrue);
 
-    // 8. pagina Impostazioni: si apre senza testo che esce dai pannelli
-    // (un overflow farebbe fallire il test)
-    await tester.tap(find.text('Impostazioni').last);
+    // 8. pagina Impostazioni, scorrendo col dito verso sinistra dalla
+    // pagina Città: si apre senza testo che esce dai pannelli (un overflow
+    // farebbe fallire il test)
+    await tester.drag(find.text('Le tue città'), const Offset(-300, 0));
     await tester.pumpAndSettle();
+    expect(find.text('Le tue città'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('MeteoPec 0.2'),
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     expect(find.text('MeteoPec 0.2'), findsOneWidget);
 

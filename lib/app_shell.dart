@@ -45,6 +45,8 @@ class _AppShellState extends State<AppShell> {
   /// testo della ricerca: se non è vuoto la tendina dei risultati è aperta
   final _search = TextEditingController();
 
+  final _pages = PageController();
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +56,7 @@ class _AppShellState extends State<AppShell> {
   @override
   void dispose() {
     _search.dispose();
+    _pages.dispose();
     for (final e in _edges) {
       e.dispose();
     }
@@ -62,26 +65,48 @@ class _AppShellState extends State<AppShell> {
 
   /// Avvolge la pagina [i] per seguire il suo scorrimento verticale. Conta
   /// solo la lista della pagina (depth 0), non quelle orizzontali dentro.
-  Widget _tracked(int i, Widget page) => NotificationListener<Notification>(
-    onNotification: (n) {
-      final ScrollMetrics m;
-      if (n is ScrollNotification && n.depth == 0) {
-        m = n.metrics;
-      } else if (n is ScrollMetricsNotification && n.depth == 0) {
-        m = n.metrics;
-      } else {
+  ///
+  /// Il listener sta dentro la pagina del PageView: fuori, la lista
+  /// orizzontale delle pagine sarebbe lei a depth 0. [_KeepAlive] tiene la
+  /// pagina in memoria quando esce dallo schermo, così tornandoci si ritrova
+  /// allo stesso punto.
+  Widget _tracked(int i, Widget page) => _KeepAlive(
+    child: NotificationListener<Notification>(
+      onNotification: (n) {
+        final ScrollMetrics m;
+        if (n is ScrollNotification && n.depth == 0) {
+          m = n.metrics;
+        } else if (n is ScrollMetricsNotification && n.depth == 0) {
+          m = n.metrics;
+        } else {
+          return false;
+        }
+        if (m.axis != Axis.vertical) return false;
+        final top = (m.pixels / _edgeRamp).clamp(0.0, 1.0);
+        final bottom = (m.extentAfter / _edgeRamp).clamp(0.0, 1.0);
+        if (_edges[i].value != (top, bottom)) _edges[i].value = (top, bottom);
         return false;
-      }
-      if (m.axis != Axis.vertical) return false;
-      final top = (m.pixels / _edgeRamp).clamp(0.0, 1.0);
-      final bottom = (m.extentAfter / _edgeRamp).clamp(0.0, 1.0);
-      if (_edges[i].value != (top, bottom)) _edges[i].value = (top, bottom);
-      return false;
-    },
-    child: page,
+      },
+      child: page,
+    ),
   );
 
-  void _goHome() => setState(() => _index = 0);
+  void _goTo(int i) {
+    if (i == _index) return;
+    setState(() => _index = i);
+    // tra pagine lontane si salta senza far scorrere quella in mezzo
+    if ((i - (_pages.page ?? _index)).abs() > 1.5) {
+      _pages.jumpToPage(i);
+    } else {
+      _pages.animateToPage(
+        i,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  void _goHome() => _goTo(0);
 
   void _closeSearch() {
     _search.clear();
@@ -123,9 +148,17 @@ class _AppShellState extends State<AppShell> {
           child: Stack(
             children: [
               const Positioned.fill(child: SkyBackground()),
+              // le pagine scorrono anche col dito, a destra e a sinistra.
+              // Nella pagina Città scorrere verso sinistra su una città la
+              // toglie (vince il gesto più interno): fuori dalle righe si
+              // cambia pagina.
               Positioned.fill(
-                child: IndexedStack(
-                  index: _index,
+                child: PageView(
+                  controller: _pages,
+                  onPageChanged: (i) {
+                    _closeSearch();
+                    setState(() => _index = i);
+                  },
                   children: [
                     _tracked(
                       0,
@@ -229,7 +262,7 @@ class _AppShellState extends State<AppShell> {
                           selected: _index,
                           onSelected: (i) {
                             _closeSearch();
-                            setState(() => _index = i);
+                            _goTo(i);
                           },
                         ),
                       ),
@@ -242,5 +275,27 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
     );
+  }
+}
+
+/// Tiene in memoria una pagina del PageView anche quando non si vede.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

@@ -31,6 +31,12 @@ void main() {
     expect(w.current.temperature, inInclusiveRange(-30, 50));
     // prima ora della lista = ora in corso nella città
     expect(w.hourly.first.time.hour, w.current.time.hour);
+    // con past_days=1: ieri c'è, ma la lista dei giorni parte da oggi
+    expect(w.yesterdayTemp, isNotNull);
+    expect(w.today.date.day, w.current.time.day);
+    // pioggia a quarti d'ora: 8 valori, il primo è quello in corso
+    expect(w.nowcast.steps.length, 8);
+    expect(w.nowcast.steps.first.time.isAfter(w.current.time), isFalse);
     // ignore: avoid_print
     print(
       '${city.name}: ${formatTemp(w.current.temperature, fahrenheit: false)} '

@@ -47,7 +47,8 @@ class WeatherApi {
         .toList();
   }
 
-  /// Previsioni per [city]: meteo attuale, orario e 7 giorni.
+  /// Previsioni per [city]: meteo attuale, pioggia a quarti d'ora, orario
+  /// (da ieri) e 7 giorni.
   Future<Map<String, dynamic>> forecast(City city) {
     final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
       'latitude': city.latitude.toString(),
@@ -66,8 +67,14 @@ class WeatherApi {
         'temperature_2m',
         'weather_code',
         'precipitation_probability',
+        'precipitation',
+        'wind_speed_10m',
         'is_day',
       ].join(','),
+      // pioggia a quarti d'ora per "pioggia tra 20 min": 12 valori coprono
+      // le prossime 2 ore anche a metà di un quarto d'ora
+      'minutely_15': 'precipitation',
+      'forecast_minutely_15': '12',
       'daily': [
         'weather_code',
         'temperature_2m_max',
@@ -75,10 +82,15 @@ class WeatherApi {
         'sunrise',
         'sunset',
         'precipitation_probability_max',
+        'precipitation_sum',
+        'wind_speed_10m_max',
+        'uv_index_max',
       ].join(','),
       // orari nel fuso della città, non del telefono
       'timezone': 'auto',
       'forecast_days': '7',
+      // anche ieri, per dire "più fresco di ieri"
+      'past_days': '1',
     });
     return _get(uri);
   }

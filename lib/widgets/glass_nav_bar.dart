@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 
 import '../theme/app_style.dart';
 import 'glass_panel.dart';
 import 'glass_rim.dart';
+import '../utils/spring.dart';
 
 class NavItem {
   const NavItem(this.icon, this.label);
@@ -11,7 +13,12 @@ class NavItem {
 }
 
 /// Barra in basso con un selettore a pillola che scivola tra le voci.
-class GlassNavBar extends StatelessWidget {
+///
+/// La pillola si muove con una molla ([Springs.selector]) e mentre corre
+/// si allunga e si schiaccia un poco, come una goccia: più va veloce, più
+/// si stira. Se si tocca un'altra voce a metà corsa riparte da dov'è, con
+/// la velocità che ha.
+class GlassNavBar extends StatefulWidget {
   const GlassNavBar({
     super.key,
     required this.items,
@@ -35,47 +42,89 @@ class GlassNavBar extends StatelessWidget {
   static const inset = 6.0;
 
   @override
+  State<GlassNavBar> createState() => _GlassNavBarState();
+}
+
+class _GlassNavBarState extends State<GlassNavBar>
+    with SingleTickerProviderStateMixin {
+  /// posizione della pillola in voci (0 = la prima): senza limiti, perché
+  /// la molla supera l'arrivo di un poco prima di fermarsi
+  late final _pos = AnimationController.unbounded(
+    vsync: this,
+    value: widget.selected.toDouble(),
+  );
+
+  @override
+  void didUpdateWidget(GlassNavBar old) {
+    super.didUpdateWidget(old);
+    if (widget.selected == old.selected) return;
+    final target = widget.selected.toDouble();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pos.value = target;
+    } else {
+      _pos.animateWith(
+        SpringSimulation(Springs.selector, _pos.value, target, _pos.velocity),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _pos.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final style = AppStyle.of(context);
+    final items = widget.items;
     final n = items.length;
-    // allineamento orizzontale della pillola: da -1 (prima voce) a 1 (ultima)
-    final x = n == 1 ? 0.0 : -1 + 2 * selected / (n - 1);
 
     return GlassSurface(
       radius: style.dims.navRadius,
       bar: true,
       child: Padding(
-        padding: const EdgeInsets.all(inset),
+        padding: const EdgeInsets.all(GlassNavBar.inset),
         child: SizedBox(
-          height: height,
+          height: widget.height,
           child: Stack(
             children: [
-              AnimatedAlign(
-                duration: const Duration(milliseconds: 380),
-                curve: Curves.easeOutBack,
-                alignment: Alignment(x, 0),
-                child: FractionallySizedBox(
-                  widthFactor: 1 / n,
-                  heightFactor: 1,
-                  child: _Lens(
-                    radius: style.dims.navPillRadius,
-                    tint: style.palette.accent,
-                    rim: style.palette.rimLight,
-                    rimWidth: style.dims.rimWidth + 0.4,
-                  ),
+              AnimatedBuilder(
+                animation: _pos,
+                // la lente non cambia: si costruisce una volta sola
+                child: _Lens(
+                  radius: style.dims.navPillRadius,
+                  tint: style.palette.accent,
+                  rim: style.palette.rimLight,
+                  rimWidth: style.dims.rimWidth + 0.4,
                 ),
+                builder: (context, lens) {
+                  // da -1 (prima voce) a 1 (ultima)
+                  final x = n == 1 ? 0.0 : -1 + 2 * _pos.value / (n - 1);
+                  // velocità in voci al secondo: a 10 la pillola è il 30%
+                  // più larga e un po' più bassa
+                  final stretch = (_pos.velocity.abs() * 0.03).clamp(0.0, 0.3);
+                  return Align(
+                    alignment: Alignment(x, 0),
+                    child: FractionallySizedBox(
+                      widthFactor: (1 + stretch) / n,
+                      heightFactor: 1 - stretch * 0.25,
+                      child: lens,
+                    ),
+                  );
+                },
               ),
               Row(
                 children: [
                   for (var i = 0; i < n; i++)
                     Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onSelected(i),
+                      child: Pressable(
+                        scale: 0.9,
+                        onTap: () => widget.onSelected(i),
                         child: _Entry(
                           item: items[i],
-                          active: i == selected,
-                          compact: compact,
+                          active: i == widget.selected,
+                          compact: widget.compact,
                         ),
                       ),
                     ),

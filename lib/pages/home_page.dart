@@ -7,6 +7,7 @@ import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../utils/format.dart';
 import '../utils/layout.dart';
+import '../utils/spring.dart';
 import '../utils/phrases.dart';
 import '../widgets/detail_list.dart';
 import '../widgets/glass_panel.dart';
@@ -558,8 +559,8 @@ class _DailyPanel extends StatelessWidget {
                 color: context.style.palette.text.withValues(alpha: 0.25),
               ),
             // tutta la riga è toccabile, anche gli spazi vuoti
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            Pressable(
+              scale: 0.98,
               onTap: () => onOpen(days[i]),
               child: _DayRow(
                 day: days[i],

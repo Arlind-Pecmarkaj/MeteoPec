@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'pages/cities_page.dart';
 import 'pages/home_page.dart';
+import 'utils/spring.dart';
 import 'pages/radar_page.dart';
 import 'pages/settings_page.dart';
 import 'theme/app_style.dart';
@@ -103,6 +104,8 @@ class _AppShellState extends State<AppShell> {
     ),
   );
 
+  static final _pageSpring = SpringCurve(Springs.page);
+
   void _goTo(int i) {
     if (i == _index) return;
     setState(() => _index = i);
@@ -110,11 +113,9 @@ class _AppShellState extends State<AppShell> {
     if ((i - (_pages.page ?? _index)).abs() > 1.5) {
       _pages.jumpToPage(i);
     } else {
-      _pages.animateToPage(
-        i,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
+      // a molla, senza rimbalzo: la durata è quella che serve alla molla
+      // per fermarsi
+      _pages.animateToPage(i, duration: _pageSpring.settle, curve: _pageSpring);
     }
   }
 

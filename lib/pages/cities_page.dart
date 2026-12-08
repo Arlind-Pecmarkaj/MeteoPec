@@ -5,6 +5,7 @@ import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../utils/format.dart';
 import '../utils/layout.dart';
+import '../utils/spring.dart';
 import '../widgets/glass_panel.dart';
 import '../widgets/location_error.dart';
 
@@ -155,8 +156,8 @@ class _UseHereTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.style.palette;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Pressable(
+      scale: 0.97,
       onTap: locating ? null : onTap,
       child: GlassPanel(
         radius: 24,
@@ -223,8 +224,8 @@ class _CityTile extends StatelessWidget {
       condition = state.error ?? 'Caricamento…';
     }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Pressable(
+      scale: 0.97,
       onTap: onTap,
       child: GlassPanel(
         radius: 24,

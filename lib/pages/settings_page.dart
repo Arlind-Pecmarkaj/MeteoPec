@@ -8,6 +8,7 @@ import '../widgets/glass_panel.dart';
 import '../models/sky_scene.dart';
 import '../models/units.dart';
 import '../utils/layout.dart';
+import '../utils/spring.dart';
 import '../version.dart';
 import '../widgets/sky/sky_scope.dart';
 
@@ -234,7 +235,8 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.style.palette;
-    return GestureDetector(
+    return Pressable(
+      scale: 0.92,
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -351,29 +353,26 @@ class _SkyDebugPanel extends StatelessWidget {
 
         // pillola disegnata a mano: ChoiceChip di Material 3 qui ignorava il
         // colore e restava bianca, con il testo bianco illeggibile
-        Widget chip(String label, bool on, VoidCallback onTap) =>
-            GestureDetector(
-              onTap: onTap,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: on ? p.accent : p.text.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Text(
-                  label,
-                  style: text.bodyMedium?.copyWith(
-                    color: on ? const Color(0xFF14171A) : p.text,
-                    fontWeight: FontWeight.w600,
-                    shadows: on ? const [] : p.textShadows,
-                  ),
-                ),
+        Widget chip(String label, bool on, VoidCallback onTap) => Pressable(
+          scale: 0.92,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: on ? p.accent : p.text.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Text(
+              label,
+              style: text.bodyMedium?.copyWith(
+                color: on ? const Color(0xFF14171A) : p.text,
+                fontWeight: FontWeight.w600,
+                shadows: on ? const [] : p.textShadows,
               ),
-            );
+            ),
+          ),
+        );
 
         return GlassPanel(
           child: Column(

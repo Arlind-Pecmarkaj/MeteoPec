@@ -36,7 +36,7 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 - [x] Pannelli in stile liquid glass (blur, bordo a gradiente, riflesso)
 - [x] Barra di navigazione in basso in vetro
 - [x] Sfondo animato che dipende dalle condizioni e dall'ora del giorno
-- [ ] Animazioni a molla nei controlli e nelle transizioni tra schermate
+- [x] Animazioni a molla nei controlli e nelle transizioni tra schermate (fisica di Flutter, vedi lib/utils/spring.dart)
 - [x] Layout adattivo: verticale e orizzontale, telefono e tablet
 - [x] Tema scuro con il nero al posto del bianco
 
@@ -55,7 +55,7 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 3. Città: la posizione attuale in cima, poi i preferiti e la ricerca
 4. Opzioni: unità di misura, tema, avviso pioggia, informazioni
 
-La navigazione tra le schermate è con la barra in basso.
+La navigazione tra le schermate è con la barra in basso o scorrendo col dito. La pillola della barra si sposta con una molla e si allunga un poco mentre corre; città, giorni e scelte nelle Opzioni si abbassano sotto il dito e tornano su con una molla.
 
 ## Screenshot
 
@@ -65,6 +65,17 @@ Da aggiungere.
 
 ```
 flutter pub get
-flutter test   # prova API e modelli (serve internet)
+flutter test   # non serve internet: rete, GPS e notifiche sono finti
 flutter run
 ```
+
+Sul telefono conviene installare la build di release con `adb install -r`, che aggiorna l'app senza cancellarne i dati (`flutter install` invece prima la disinstalla):
+
+```
+flutter build apk --release
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
+
+## Librerie modificate
+
+`third_party/liquid_glass_renderer` è una copia della libreria del vetro (1.0.0-dev.3, licenza Apache 2.0) con una sola riga corretta: cambiando pagina lanciava un'eccezione per una trasformazione non invertibile. Il perché è in `third_party/liquid_glass_renderer/PATCH.md`; la copia si toglie da `pubspec.yaml` (`dependency_overrides`) quando esce una versione corretta.

@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- le previsioni arrivano da Open-Meteo via HTTP -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- la posizione serve a centrare il radar. Con tutte e due, nella
+         finestra del permesso l'utente sceglie tra precisa e approssimata
+         (al radar basta l'approssimata) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
         android:label="MeteoPec"
         android:name="${applicationName}"

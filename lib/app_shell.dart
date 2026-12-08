@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'pages/cities_page.dart';
 import 'pages/home_page.dart';
+import 'pages/radar_page.dart';
 import 'pages/settings_page.dart';
 import 'theme/app_style.dart';
 import 'widgets/edge_blur.dart';
@@ -24,11 +25,18 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   static const _items = [
     NavItem(Icons.home_rounded, 'Home'),
+    NavItem(Icons.radar_rounded, 'Radar'),
     NavItem(Icons.location_city_rounded, 'Città'),
-    NavItem(Icons.tune_rounded, 'Impostazioni'),
+    // "Impostazioni" non sta nella pillola: con quattro voci è larga ~79
+    // punti e con i bordi a semicerchio all'altezza del testo ne restano ~63.
+    // Il titolo della pagina resta "Impostazioni".
+    NavItem(Icons.tune_rounded, 'Opzioni'),
   ];
 
   int _index = 0;
+
+  /// posto del radar nella barra in basso
+  static const _radar = 1;
 
   /// Per ogni pagina: quanto è "pieno" il bordo in alto e in basso, da 0 a 1.
   /// 0 in alto vuol dire pagina ferma in cima: sotto la barra di ricerca non
@@ -51,6 +59,9 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _search.addListener(() => setState(() {}));
+    // il radar non scorre: senza sfocatura in basso, che coprirebbe i
+    // crediti della mappa e il tasto della posizione
+    _edges[_radar].value = (0, 0);
   }
 
   @override
@@ -155,6 +166,11 @@ class _AppShellState extends State<AppShell> {
               Positioned.fill(
                 child: PageView(
                   controller: _pages,
+                  // sul radar il dito sposta la mappa, non la pagina: da lì
+                  // si esce con la barra in basso
+                  physics: _index == _radar
+                      ? const NeverScrollableScrollPhysics()
+                      : null,
                   onPageChanged: (i) {
                     _closeSearch();
                     setState(() => _index = i);
@@ -164,8 +180,14 @@ class _AppShellState extends State<AppShell> {
                       0,
                       PageGlass(child: HomePage(padding: pagePadding)),
                     ),
+                    // senza PageGlass: il radar ha il suo strato di vetro
+                    // sopra la mappa (vedi RadarPage)
                     _tracked(
-                      1,
+                      _radar,
+                      RadarPage(padding: pagePadding, active: _index == _radar),
+                    ),
+                    _tracked(
+                      2,
                       PageGlass(
                         child: CitiesPage(
                           padding: pagePadding,
@@ -174,7 +196,7 @@ class _AppShellState extends State<AppShell> {
                       ),
                     ),
                     _tracked(
-                      2,
+                      3,
                       PageGlass(child: SettingsPage(padding: pagePadding)),
                     ),
                   ],

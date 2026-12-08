@@ -1,0 +1,62 @@
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
+
+/// La posizione non si è potuta avere, con un messaggio già da mostrare.
+class LocationException implements Exception {
+  const LocationException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Posizione del telefono tramite GPS (o rete), con la richiesta del permesso.
+///
+/// Basta la posizione approssimata: per il radar qualche centinaio di metri
+/// non cambiano niente, e da Android 12 l'utente può concedere solo quella.
+class LocationService {
+  const LocationService();
+
+  /// Chiede il permesso se serve e restituisce la posizione attuale.
+  /// Lancia [LocationException] se la posizione è spenta o il permesso
+  /// è negato.
+  Future<LatLng> current() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw const LocationException('La posizione del telefono è spenta');
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    switch (permission) {
+      case LocationPermission.denied:
+        throw const LocationException('Permesso di posizione negato');
+      case LocationPermission.deniedForever:
+        throw const LocationException(
+          'Permesso di posizione negato: si riattiva dalle impostazioni '
+          'del telefono',
+        );
+      case LocationPermission.whileInUse:
+      case LocationPermission.always:
+      case LocationPermission.unableToDetermine:
+        break;
+    }
+
+    try {
+      final p = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      return LatLng(p.latitude, p.longitude);
+    } catch (_) {
+      // al chiuso o appena acceso il GPS può non rispondere in tempo:
+      // l'ultima posizione nota va benissimo per il radar
+      final last = await Geolocator.getLastKnownPosition();
+      if (last != null) return LatLng(last.latitude, last.longitude);
+      throw const LocationException('Posizione non trovata');
+    }
+  }
+}

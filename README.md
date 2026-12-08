@@ -21,7 +21,8 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 - [x] Previsione oraria per le prossime 24 ore
 - [x] Previsione per i prossimi 7 giorni con minima e massima
 - [x] Alba e tramonto
-- [ ] Posizione corrente tramite GPS
+- [x] Posizione corrente tramite GPS (per ora la usa il radar)
+- [x] Radar della pioggia delle ultime 2 ore, centrato sulla posizione (RainViewer)
 - [x] Ricerca di una città per nome
 - [x] Lista di città preferite, con possibilità di aggiungerle e toglierle
 - [ ] Cambio di unità (°C/°F, km/h/mph)
@@ -47,8 +48,9 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 ## Schermate
 
 1. Home: meteo della città selezionata, orario e settimanale
-2. Città: preferiti e ricerca
-3. Impostazioni: unità, tema, informazioni
+2. Radar: mappa della pioggia sulla posizione del telefono, con l'animazione delle ultime 2 ore. Se il permesso di posizione è negato mostra la città della Home
+3. Città: preferiti e ricerca
+4. Impostazioni: unità, tema, informazioni
 
 La navigazione tra le schermate è con la barra in basso.
 

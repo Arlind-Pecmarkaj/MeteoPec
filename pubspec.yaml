@@ -9,7 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_map: ^8.4.0
+  geolocator: ^14.2.0
   http: ^1.6.0
+  latlong2: ^0.10.1
   liquid_glass_renderer: ^1.0.0-dev.3
   material_ui: ^1.1.0
   shared_preferences: ^2.5.6
@@ -17,6 +20,9 @@ dependencies:
   # questa versione di Flutter non viene messa nell'APK e l'app si blocca
   # all'avvio. La 2.4.x usa i normali MethodChannel di Flutter.
   shared_preferences_android: 2.4.28
+  # stesso problema: flutter_map (per la cache delle mappe) usa
+  # path_provider, che su Android dalla 2.3.0 passa a JNI
+  path_provider_android: 2.2.23
 
 dev_dependencies:
   flutter_test:

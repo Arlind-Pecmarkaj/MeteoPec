@@ -405,10 +405,9 @@ packages:
   liquid_glass_renderer:
     dependency: "direct main"
     description:
-      name: liquid_glass_renderer
-      sha256: a7597021a821bef6d7d883e132ed01fa09c6b1770239220058e94d6020954c3a
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/liquid_glass_renderer"
+      relative: true
+    source: path
     version: "1.0.0-dev.3"
   listen:
     dependency: transitive

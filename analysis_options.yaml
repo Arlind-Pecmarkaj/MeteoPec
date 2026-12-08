@@ -4,3 +4,5 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    # copia di una libreria con una correzione: non è codice dell'app
+    - third_party/**

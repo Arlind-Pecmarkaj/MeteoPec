@@ -35,3 +35,10 @@ flutter:
   uses-material-design: true
   shaders:
     - shaders/edge_blur.frag
+
+# Copia di liquid_glass_renderer 1.0.0-dev.3 con una riga corretta (vedi
+# third_party/liquid_glass_renderer/PATCH.md): toglierla quando esce una
+# versione che la contiene.
+dependency_overrides:
+  liquid_glass_renderer:
+    path: third_party/liquid_glass_renderer

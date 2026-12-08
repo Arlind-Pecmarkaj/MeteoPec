@@ -50,7 +50,7 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 1. Home: meteo della città selezionata, orario e settimanale
 2. Radar: mappa della pioggia sulla posizione del telefono, con l'animazione delle ultime 2 ore. Se il permesso di posizione è negato mostra la città della Home
 3. Città: preferiti e ricerca
-4. Impostazioni: unità, tema, informazioni
+4. Opzioni: unità, tema, informazioni
 
 La navigazione tra le schermate è con la barra in basso.
 

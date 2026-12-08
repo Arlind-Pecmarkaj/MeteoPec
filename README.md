@@ -40,6 +40,7 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 - [x] Animazioni a molla nei controlli e nelle transizioni tra schermate (fisica di Flutter, vedi lib/utils/spring.dart)
 - [x] Layout adattivo: verticale e orizzontale, telefono e tablet
 - [x] Tema scuro con il nero al posto del bianco
+- [x] Icona "PeC" con la C a forma di sole: icona adattiva vettoriale, anche a tema su Android 13+ (disegno in design/icon.svg)
 
 ### Dati e persistenza
 

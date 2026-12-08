@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona a tema (Android 13+): il sistema usa solo la sagoma e la colora lui.
+     Gli stessi tracciati di design/icon.svg: P ed e a tratto con estremità
+     dritte, la C come un sole con sei raggi a punta. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- rimpicciolito e centrato nella zona che nessun launcher taglia -->
+    <group
+        android:pivotX="57.75"
+        android:pivotY="52.5"
+        android:scaleX="0.74"
+        android:scaleY="0.74"
+        android:translateX="-3.75"
+        android:translateY="1.5">
+        <path
+            android:pathData="M24,66 V40 H30.5 A7,7 0 0 1 30.5,54 H24"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="butt"
+            android:strokeLineJoin="miter" />
+        <path
+            android:pathData="M44.5,57 H60.5 A8,8 0 1 0 58.16,62.66"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="butt" />
+        <path
+            android:pathData="M88.43,59.57 A11,11 0 1 1 88.43,45.43"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6.5"
+            android:strokeLineCap="butt" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M92.52,61.63 L94.5,67 L89.13,65.02 Z M82.4,67.81 L80,73 L77.6,67.81 Z M70.87,65.02 L65.5,67 L67.48,61.63 Z M67.48,43.37 L65.5,38 L70.87,39.98 Z M77.6,37.19 L80,32 L82.4,37.19 Z M89.13,39.98 L94.5,38 L92.52,43.37 Z" />
+    </group>
+</vector>

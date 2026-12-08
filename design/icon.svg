@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A7BD5"/>
+      <stop offset="1" stop-color="#0F2748"/>
+    </linearGradient>
+    <clipPath id="mask"><circle cx="54" cy="54" r="54"/></clipPath>
+  </defs>
+  <g clip-path="url(#mask)">
+    <rect width="108" height="108" fill="url(#bg)"/>
+    <g transform="translate(54 54) scale(0.74) translate(-57.75 -52.5)">
+      <g fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter">
+        <path d="M24,66 V40 H30.5 A7,7 0 0 1 30.5,54 H24"/>
+        <path d="M44.5,57 H60.5 A8,8 0 1 0 58.16,62.66"/>
+      </g>
+      <path d="M88.43,59.57 A11,11 0 1 1 88.43,45.43" fill="none" stroke="#FF9E2C" stroke-width="6.5" stroke-linecap="butt"/>
+      <path fill="#FFB43A" d="
+        M92.52,61.63 L94.50,67.00 L89.13,65.02 Z
+        M82.40,67.81 L80,73.00 L77.60,67.81 Z
+        M70.87,65.02 L65.50,67.00 L67.48,61.63 Z
+        M67.48,43.37 L65.50,38.00 L70.87,39.98 Z
+        M77.60,37.19 L80,32.00 L82.40,37.19 Z
+        M89.13,39.98 L94.50,38.00 L92.52,43.37 Z"/>
+    </g>
+  </g>
+</svg>

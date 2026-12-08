@@ -101,6 +101,21 @@ class Storage {
 
   Future<void> saveSelectedId(int? id) => _set(_selectedKey, id);
 
+  /// L'ultima posizione GPS trovata, con il nome del luogo. Serve anche
+  /// all'avviso pioggia, che in background non chiede il GPS.
+  City? loadHere() {
+    final raw = _get<String>('here');
+    if (raw == null) return null;
+    try {
+      return City.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveHere(City? city) =>
+      _set('here', city == null ? null : jsonEncode(city.toJson()));
+
   // ---- cache del meteo ----
 
   /// L'ultima risposta di Open-Meteo per la città e quando era arrivata.

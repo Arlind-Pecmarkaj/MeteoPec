@@ -16,6 +16,7 @@ import 'package:meteo_pec/services/storage.dart';
 import 'package:meteo_pec/services/weather_api.dart';
 import 'package:meteo_pec/state/weather_controller.dart';
 import 'package:meteo_pec/theme/theme_controller.dart';
+import 'package:meteo_pec/version.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -140,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Le tue città'), findsNothing);
     await tester.scrollUntilVisible(
-      find.text('MeteoPec 0.2'),
+      find.text('MeteoPec $appVersion'),
       200,
       scrollable: find
           .descendant(
@@ -149,7 +150,7 @@ void main() {
           )
           .first,
     );
-    expect(find.text('MeteoPec 0.2'), findsOneWidget);
+    expect(find.text('MeteoPec $appVersion'), findsOneWidget);
 
     // 9. unità del vento: toccando "mph" si salva e i dettagli cambiano
     await tester.ensureVisible(find.text('mph'));

@@ -11,6 +11,10 @@ class City {
     this.country,
   });
 
+  /// id della "città" che segue il GPS. Gli id di Open-Meteo sono tutti
+  /// positivi, quindi 0 non si confonde con una città vera.
+  static const hereId = 0;
+
   final int id;
   final String name;
   final double latitude;
@@ -21,6 +25,9 @@ class City {
   final String? country;
 
   /// "Lazio, Italia": la riga sotto il nome nei risultati di ricerca
+  /// la posizione del telefono, non una città scelta
+  bool get isHere => id == hereId;
+
   String get subtitle =>
       [region, country].where((s) => s != null && s.isNotEmpty).join(', ');
 

@@ -10,6 +10,7 @@ import '../utils/layout.dart';
 import '../utils/phrases.dart';
 import '../widgets/detail_list.dart';
 import '../widgets/glass_panel.dart';
+import '../widgets/location_error.dart';
 import '../widgets/temp_line.dart';
 import 'day_page.dart';
 
@@ -35,7 +36,16 @@ class HomePage extends StatelessWidget {
         padding: padding,
         icon: Icons.travel_explore_rounded,
         title: 'Nessuna città',
-        body: 'Cerca una città nella barra in alto per vederne il meteo.',
+        body: controller.location == null
+            ? 'Cerca una città nella barra in alto per vederne il meteo.'
+            : 'Cerca una città nella barra in alto, oppure usa la tua '
+                  'posizione.',
+        action: controller.location == null ? null : 'Usa la tua posizione',
+        onAction: () => showLocationError(
+          context,
+          controller.useHere(),
+          bottom: padding.bottom - 12,
+        ),
       );
     }
 
@@ -194,11 +204,26 @@ class _Poster extends StatelessWidget {
             ),
             const SizedBox(height: 12),
           ],
-          Text(
-            city.name,
-            style: text.titleLarge,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              // la posizione GPS si riconosce dalla freccia
+              if (city.isHere) ...[
+                Icon(
+                  Icons.near_me_rounded,
+                  size: 20,
+                  color: context.style.palette.accent,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  city.name,
+                  style: text.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
           Text(
             '${formatLongDate(now.time)} · '

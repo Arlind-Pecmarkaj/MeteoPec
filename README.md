@@ -5,6 +5,8 @@ Progetto per l'esame di Programmazione Di Dispositivi Mobili e Interfacce Utente
 Nome: Arlind Pec
 Matricola: _da inserire_
 
+Versione attuale: 0.3
+
 ## L'idea
 
 MeteoPec è un'app meteo per Android scritta in Flutter. Mostra il tempo attuale e le previsioni per le città che si seguono, con un'interfaccia che prova a rifare lo stile "liquid glass" visto da Apple negli ultimi anni: pannelli di vetro semitrasparenti, sfocatura dello sfondo, riflessi sui bordi.
@@ -21,8 +23,9 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 - [x] Previsione oraria per le prossime 24 ore
 - [x] Previsione per i prossimi 7 giorni con minima e massima
 - [x] Alba e tramonto
-- [x] Posizione corrente tramite GPS (per ora la usa il radar)
+- [x] Posizione corrente tramite GPS, nella Home (si aggiorna da sola) e nel radar
 - [x] Radar della pioggia delle ultime 2 ore, centrato sulla posizione (RainViewer)
+- [x] Avviso pioggia: una notifica se piove entro un'ora, anche ad app chiusa (controllo ogni 15 minuti con WorkManager)
 - [x] Ricerca di una città per nome
 - [x] Lista di città preferite, con possibilità di aggiungerle e toglierle
 - [x] Cambio di unità: temperatura (°C/°F), vento (km/h, m/s, mph, nodi), pressione (hPa, mmHg, inHg), pioggia (mm, pollici)
@@ -40,17 +43,17 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 ### Dati e persistenza
 
 - [x] Dati da un servizio meteo remoto via HTTP (Open-Meteo, non serve una chiave)
-- [x] Geocoding delle città con lo stesso servizio
+- [x] Geocoding delle città con lo stesso servizio, e nome del luogo dalla posizione con Nominatim (OpenStreetMap)
 - [x] Salvataggio sul dispositivo di preferiti, unità e tema
 - [x] Cache dell'ultimo meteo scaricato, così l'app mostra qualcosa anche senza rete
-- [ ] Gestione degli errori di rete e dei permessi di posizione negati
+- [x] Gestione degli errori di rete e dei permessi di posizione e notifiche negati
 
 ## Schermate
 
-1. Home: meteo della città selezionata, orario e settimanale
+1. Home: meteo della posizione attuale o della città scelta, orario e settimanale
 2. Radar: mappa della pioggia sulla posizione del telefono, con l'animazione delle ultime 2 ore. Se il permesso di posizione è negato mostra la città della Home
-3. Città: preferiti e ricerca
-4. Opzioni: unità di misura, tema, informazioni
+3. Città: la posizione attuale in cima, poi i preferiti e la ricerca
+4. Opzioni: unità di misura, tema, avviso pioggia, informazioni
 
 La navigazione tra le schermate è con la barra in basso.
 

@@ -17,6 +17,23 @@ class LocationException implements Exception {
 class LocationService {
   const LocationService();
 
+  /// La posizione solo se il permesso c'è già, senza chiederlo: per
+  /// aggiornare da sola la posizione nella Home all'avvio e al ritorno
+  /// nell'app. null se il permesso manca, il GPS è spento o non risponde.
+  Future<LatLng?> currentIfAllowed() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) return null;
+      final p = await Geolocator.checkPermission();
+      if (p != LocationPermission.whileInUse &&
+          p != LocationPermission.always) {
+        return null;
+      }
+      return await current();
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Chiede il permesso se serve e restituisce la posizione attuale.
   /// Lancia [LocationException] se la posizione è spenta o il permesso
   /// è negato.

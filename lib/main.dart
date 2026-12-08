@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import 'app_shell.dart';
+import 'services/location.dart';
+import 'services/place_api.dart';
+import 'services/rain_alert.dart';
 import 'services/storage.dart';
 import 'services/weather_api.dart';
 import 'state/weather_controller.dart';
@@ -26,8 +29,24 @@ Future<void> main() async {
   darkMode.addListener(() => storage.setBool('dark', darkMode.value));
   slowPhone.addListener(() => storage.setBool('slow', slowPhone.value));
 
-  final controller = WeatherController(api: WeatherApi(), storage: storage)
-    ..init();
+  // avviso pioggia: WorkManager deve sapere a ogni avvio quale funzione
+  // eseguire in background; se era acceso si ripianifica (non costa niente
+  // e lo rimette a posto dopo un aggiornamento dell'app)
+  const alerts = RainAlertScheduler();
+  try {
+    await alerts.init();
+    if (storage.getBool(RainAlert.enabledKey)) await alerts.schedule();
+  } catch (e) {
+    debugPrint('Avviso pioggia non disponibile: $e');
+  }
+
+  final controller = WeatherController(
+    api: WeatherApi(),
+    storage: storage,
+    location: const LocationService(),
+    places: PlaceApi(),
+    alerts: alerts,
+  )..init();
 
   runApp(WeatherScope(controller: controller, child: const MeteoPecApp()));
 }

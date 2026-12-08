@@ -8,6 +8,7 @@ import '../widgets/glass_panel.dart';
 import '../models/sky_scene.dart';
 import '../models/units.dart';
 import '../utils/layout.dart';
+import '../version.dart';
 import '../widgets/sky/sky_scope.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -20,10 +21,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  // unità, tema scuro e telefono lento vengono salvati sul dispositivo.
-  // L'avviso pioggia per ora è solo un interruttore, senza notifiche.
-  bool _rain = true;
-
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -116,10 +113,27 @@ class _SettingsPageState extends State<SettingsPage> {
           _divider(),
           _SwitchRow(
             label: 'Avviso pioggia',
-            value: _rain,
-            onChanged: (v) => setState(() => _rain = v),
+            hint: 'Una notifica se piove entro un\'ora',
+            value: WeatherScope.of(context).rainAlert,
+            onChanged: _setRainAlert,
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _setRainAlert(bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await WeatherScope.of(context).setRainAlert(on);
+    if (ok) return;
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text(
+          'Senza il permesso per le notifiche l\'avviso non può partire',
+        ),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(16, 0, 16, widget.padding.bottom - 12),
       ),
     );
   }
@@ -139,7 +153,7 @@ class _SettingsPageState extends State<SettingsPage> {
               // di uscire dal pannello
               Expanded(
                 child: Text(
-                  'MeteoPec 0.2',
+                  'MeteoPec $appVersion',
                   style: text.bodyMedium,
                   textAlign: TextAlign.right,
                 ),
@@ -149,6 +163,7 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 6),
           Text('Dati meteo: Open-Meteo.com', style: text.bodyMedium),
           Text('Radar: RainViewer · mappe: Esri', style: text.bodyMedium),
+          Text('Nomi dei luoghi: OpenStreetMap', style: text.bodyMedium),
         ],
       ),
     );
@@ -244,22 +259,38 @@ class _Pill extends StatelessWidget {
 class _SwitchRow extends StatelessWidget {
   const _SwitchRow({
     required this.label,
+    this.hint,
     required this.value,
     required this.onChanged,
   });
 
   final String label;
+
+  /// riga piccola sotto il nome, se serve spiegare
+  final String? hint;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return SizedBox(
-      height: 56,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: text.titleMedium)),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: text.titleMedium),
+                  if (hint case final hint?)
+                    Text(hint, style: text.labelMedium),
+                ],
+              ),
+            ),
+          ),
           Switch(
             value: value,
             onChanged: onChanged,

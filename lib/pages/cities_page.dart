@@ -6,6 +6,7 @@ import '../theme/app_style.dart';
 import '../utils/format.dart';
 import '../utils/layout.dart';
 import '../widgets/glass_panel.dart';
+import '../widgets/location_error.dart';
 
 /// Le città preferite, ognuna con il meteo attuale.
 /// Tocco: si apre nella Home. Scorrimento verso sinistra: si toglie, con la
@@ -40,6 +41,33 @@ class CitiesPage extends StatelessWidget {
       ),
     );
 
+    final here = controller.here;
+    final tiles = [
+      // la posizione GPS sta sempre in cima e non si toglie
+      if (here != null)
+        _CityTile(
+          city: here,
+          selected: here == controller.selected,
+          onTap: () {
+            controller.select(here);
+            onOpen();
+          },
+        )
+      else if (controller.location != null)
+        _UseHereTile(
+          locating: controller.locating,
+          onTap: () async {
+            await showLocationError(
+              context,
+              controller.useHere(),
+              bottom: padding.bottom - 12,
+            );
+            if (controller.here != null) onOpen();
+          },
+        ),
+      for (var i = 0; i < cities.length; i++) tile(i),
+    ];
+
     return RefreshIndicator(
       onRefresh: controller.refreshAll,
       edgeOffset: padding.top,
@@ -67,17 +95,13 @@ class CitiesPage extends StatelessWidget {
                   spacing: Layout.columnGap,
                   runSpacing: 12,
                   children: [
-                    for (var i = 0; i < cities.length; i++)
-                      SizedBox(width: w, child: tile(i)),
+                    for (final t in tiles) SizedBox(width: w, child: t),
                   ],
                 );
               },
             )
           else
-            for (var i = 0; i < cities.length; i++) ...[
-              tile(i),
-              const SizedBox(height: 12),
-            ],
+            for (final t in tiles) ...[t, const SizedBox(height: 12)],
         ],
       ),
     );
@@ -118,6 +142,56 @@ class _DeleteBackground extends StatelessWidget {
     ),
     child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
   );
+}
+
+/// Al posto della posizione finché non c'è: chiede il permesso e la cerca.
+class _UseHereTile extends StatelessWidget {
+  const _UseHereTile({required this.locating, required this.onTap});
+
+  final bool locating;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final p = context.style.palette;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: locating ? null : onTap,
+      child: GlassPanel(
+        radius: 24,
+        child: Row(
+          children: [
+            Icon(Icons.near_me_rounded, size: 32, color: p.accent),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Usa la tua posizione', style: text.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    locating
+                        ? 'Ricerca della posizione…'
+                        : 'Il meteo di dove ti trovi, sempre in cima',
+                    style: text.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+            if (locating)
+              SizedBox.square(
+                dimension: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: p.accent,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _CityTile extends StatelessWidget {
@@ -177,12 +251,16 @@ class _CityTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (selected) ...[
+                      // la posizione GPS ha sempre la sua freccia, colorata
+                      // se è quella aperta nella Home
+                      if (city.isHere || selected) ...[
                         const SizedBox(width: 6),
                         Icon(
-                          Icons.location_on_rounded,
+                          city.isHere
+                              ? Icons.near_me_rounded
+                              : Icons.location_on_rounded,
                           size: 16,
-                          color: p.accent,
+                          color: selected ? p.accent : p.text,
                         ),
                       ],
                     ],

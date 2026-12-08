@@ -6,10 +6,13 @@ plugins {
 
 android {
     namespace = "com.example.meteo_pec"
-    compileSdk = flutter.compileSdkVersion
+    // 37: lo chiede flutter_local_notifications (vale solo per compilare)
+    compileSdk = 37
     ndkVersion = "30.0.16248370"
 
     compileOptions {
+        // richiesto da flutter_local_notifications (avviso pioggia)
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -46,4 +49,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

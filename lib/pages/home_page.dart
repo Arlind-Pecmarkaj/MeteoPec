@@ -125,13 +125,15 @@ class HomePage extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: layout.size.width * 0.4,
+          width: layout.size.width * 0.42,
           child: Padding(
+            // il manifesto non scorre: può arrivare più vicino alle barre
+            // della lista, fino al loro margine
             padding: EdgeInsets.fromLTRB(
               padding.left,
-              padding.top,
+              padding.top - 14,
               0,
-              padding.bottom,
+              padding.bottom - 14,
             ),
             child: LayoutBuilder(
               builder: (context, box) => Align(
@@ -171,15 +173,14 @@ class _Poster extends StatelessWidget {
   final bool fahrenheit;
   final VoidCallback onRetry;
 
-  /// in orizzontale: meno aria tra il nome e la temperatura, così il
-  /// manifesto si rimpicciolisce meno per stare in altezza
+  /// in orizzontale: temperatura e condizioni affiancate, vedi
+  /// [_compactBody]
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final now = weather.current;
-    final today = weather.today;
     String t(double c) => formatTemp(c, fahrenheit: fahrenheit);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -204,40 +205,98 @@ class _Poster extends StatelessWidget {
             '${loading ? 'aggiornamento…' : 'aggiornato ${formatAgo(weather.fetchedAt)}'}',
             style: text.labelMedium,
           ),
-          // abbastanza spazio da lasciar vedere il cielo, non tanto da
-          // staccare il nome dalla temperatura
-          SizedBox(height: compact ? 8 : 36),
-          // il testo grande non deve uscire dallo spazio: con un font di
-          // sistema molto grande si rimpicciolisce
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              t(now.temperature),
-              style: text.displayLarge?.copyWith(
-                fontSize: 136,
-                letterSpacing: -6,
-                height: 0.95,
-              ),
-            ),
-          ),
-          Text(
-            now.code.description,
-            style: text.titleLarge?.copyWith(fontSize: 26),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Max ${t(today.max)} · Min ${t(today.min)}',
-            style: text.bodyLarge,
-          ),
-          if (weather.yesterdayTemp case final y?)
-            Text(
-              compareWithYesterday(now.temperature - y, fahrenheit: fahrenheit),
-              style: text.bodyMedium,
-            ),
+          if (compact) ...[
+            const SizedBox(height: 6),
+            _compactBody(context, t),
+          ] else ...[
+            // abbastanza spazio da lasciar vedere il cielo, non tanto da
+            // staccare il nome dalla temperatura
+            const SizedBox(height: 36),
+            ..._tallBody(context, t),
+          ],
         ],
       ),
     );
+  }
+
+  /// In orizzontale l'altezza è poca: la temperatura sta a sinistra e
+  /// condizioni, massima e minima e confronto con ieri accanto, con i
+  /// caratteri a grandezza normale invece che rimpiccioliti.
+  Widget _compactBody(BuildContext context, String Function(double) t) {
+    final text = Theme.of(context).textTheme;
+    final now = weather.current;
+    final today = weather.today;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          t(now.temperature),
+          style: text.displayLarge?.copyWith(
+            fontSize: 92,
+            letterSpacing: -4,
+            height: 1,
+          ),
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                now.code.description,
+                style: text.titleLarge?.copyWith(fontSize: 24),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Max ${t(today.max)} · Min ${t(today.min)}',
+                style: text.bodyLarge,
+              ),
+              if (weather.yesterdayTemp case final y?)
+                Text(
+                  compareWithYesterday(
+                    now.temperature - y,
+                    fahrenheit: fahrenheit,
+                  ),
+                  style: text.bodyMedium,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _tallBody(BuildContext context, String Function(double) t) {
+    final text = Theme.of(context).textTheme;
+    final now = weather.current;
+    final today = weather.today;
+    return [
+      // il testo grande non deve uscire dallo spazio: con un font di
+      // sistema molto grande si rimpicciolisce
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          t(now.temperature),
+          style: text.displayLarge?.copyWith(
+            fontSize: 136,
+            letterSpacing: -6,
+            height: 0.95,
+          ),
+        ),
+      ),
+      Text(
+        now.code.description,
+        style: text.titleLarge?.copyWith(fontSize: 26),
+      ),
+      const SizedBox(height: 2),
+      Text('Max ${t(today.max)} · Min ${t(today.min)}', style: text.bodyLarge),
+      if (weather.yesterdayTemp case final y?)
+        Text(
+          compareWithYesterday(now.temperature - y, fahrenheit: fahrenheit),
+          style: text.bodyMedium,
+        ),
+    ];
   }
 }
 

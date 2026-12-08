@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../models/city.dart';
 import '../models/weather.dart';
+import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../utils/format.dart';
+import '../utils/layout.dart';
 import '../utils/phrases.dart';
 import '../widgets/detail_list.dart';
 import '../widgets/edge_blur.dart';
@@ -77,17 +79,7 @@ class _DayPageState extends State<DayPage> {
                     }
                     return false;
                   },
-                  child: GlassLayer(
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        d.screenPadding,
-                        header + 24,
-                        d.screenPadding,
-                        safe.bottom + 28,
-                      ),
-                      children: _content(context),
-                    ),
-                  ),
+                  child: GlassLayer(child: _list(context, header)),
                 ),
               ),
               // sotto l'intestazione fissa il contenuto che scorre si sfoca,
@@ -104,7 +96,7 @@ class _DayPageState extends State<DayPage> {
                         ? const SizedBox.shrink()
                         : BackdropGroup(
                             child: EdgeBlur(
-                              size: header + d.edgeBlurLength,
+                              size: header + d.searchTop,
                               solid: header,
                               maxSigma: d.edgeBlur * s,
                             ),
@@ -113,8 +105,8 @@ class _DayPageState extends State<DayPage> {
                 ),
               Positioned(
                 top: safe.top + d.searchTop,
-                left: d.screenPadding,
-                right: d.screenPadding,
+                left: d.screenPadding + safe.left,
+                right: d.screenPadding + safe.right,
                 child: GlassLayer(child: _header(context)),
               ),
             ],
@@ -161,9 +153,40 @@ class _DayPageState extends State<DayPage> {
     );
   }
 
+  /// Il contenuto che scorre. In orizzontale: a sinistra icona, condizioni
+  /// e frase del giorno, a destra ora per ora e dettagli. Su tablet in
+  /// verticale una colonna centrata.
+  Widget _list(BuildContext context, double header) {
+    final safe = MediaQuery.of(context).padding;
+    final d = context.style.dims;
+    final layout = Layout.of(context);
+    final padding = EdgeInsets.fromLTRB(
+      d.screenPadding + safe.left,
+      header + 24,
+      d.screenPadding + safe.right,
+      safe.bottom + 28,
+    );
+    final content = _content(context);
+    if (!layout.wide) {
+      return ListView(padding: layout.center(padding), children: content);
+    }
+    // i primi tre pezzi sono il riassunto; la colonna di destra parte
+    // senza lo spazio vuoto che in verticale la separa dal riassunto
+    return ListView(
+      padding: padding,
+      children: [
+        TwoColumns(
+          start: content.take(3).toList(),
+          end: content.skip(3).skipWhile((w) => w is SizedBox).toList(),
+        ),
+      ],
+    );
+  }
+
   List<Widget> _content(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.style.palette;
+    final units = WeatherScope.of(context).units;
     String t(double c) => formatTemp(c, fahrenheit: fahrenheit);
     return [
       Padding(
@@ -199,7 +222,7 @@ class _DayPageState extends State<DayPage> {
         child: SizedBox(
           width: double.infinity,
           child: Text(
-            daySentence(day),
+            daySentence(day, rainUnit: units.rain),
             style: text.titleLarge?.copyWith(fontSize: 21, height: 1.3),
           ),
         ),
@@ -222,8 +245,7 @@ class _DayPageState extends State<DayPage> {
                 : Icons.water_drop_outlined,
             label: day.code.isSnow ? 'Neve' : 'Pioggia',
             note: switch (day.rainMm) {
-              final mm? when mm >= 0.1 =>
-                '${mm.toStringAsFixed(1).replaceAll('.', ',')} mm in tutto',
+              final mm? when mm >= 0.1 => '${units.rain.format(mm)} in tutto',
               _ => 'niente di misurabile',
             },
             value: '${day.rainChance}%',
@@ -233,7 +255,7 @@ class _DayPageState extends State<DayPage> {
               icon: Icons.air_rounded,
               label: 'Vento massimo',
               note: windPhrase(w),
-              value: '${w.round()} km/h',
+              value: units.wind.format(w),
             ),
           if (day.uvMax case final uv?)
             DetailItem(

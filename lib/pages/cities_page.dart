@@ -4,6 +4,7 @@ import '../models/city.dart';
 import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../utils/format.dart';
+import '../utils/layout.dart';
 import '../widgets/glass_panel.dart';
 
 /// Le città preferite, ognuna con il meteo attuale.
@@ -22,13 +23,29 @@ class CitiesPage extends StatelessWidget {
     final controller = WeatherScope.of(context);
     final text = Theme.of(context).textTheme;
     final cities = controller.cities;
+    final layout = Layout.of(context);
+
+    Widget tile(int i) => Dismissible(
+      key: ValueKey(cities[i].id),
+      direction: DismissDirection.endToStart,
+      background: _DeleteBackground(),
+      onDismissed: (_) => _remove(context, controller, cities[i], i),
+      child: _CityTile(
+        city: cities[i],
+        selected: cities[i] == controller.selected,
+        onTap: () {
+          controller.select(cities[i]);
+          onOpen();
+        },
+      ),
+    );
 
     return RefreshIndicator(
       onRefresh: controller.refreshAll,
       edgeOffset: padding.top,
       color: context.style.palette.accent,
       child: ListView(
-        padding: padding,
+        padding: layout.wide ? padding : layout.center(padding),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           const SizedBox(height: 12),
@@ -41,23 +58,26 @@ class CitiesPage extends StatelessWidget {
             style: text.bodyMedium,
           ),
           const SizedBox(height: 16),
-          for (var i = 0; i < cities.length; i++) ...[
-            Dismissible(
-              key: ValueKey(cities[i].id),
-              direction: DismissDirection.endToStart,
-              background: _DeleteBackground(),
-              onDismissed: (_) => _remove(context, controller, cities[i], i),
-              child: _CityTile(
-                city: cities[i],
-                selected: cities[i] == controller.selected,
-                onTap: () {
-                  controller.select(cities[i]);
-                  onOpen();
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
+          // in orizzontale le città stanno in due colonne
+          if (layout.wide)
+            LayoutBuilder(
+              builder: (context, box) {
+                final w = (box.maxWidth - Layout.columnGap) / 2;
+                return Wrap(
+                  spacing: Layout.columnGap,
+                  runSpacing: 12,
+                  children: [
+                    for (var i = 0; i < cities.length; i++)
+                      SizedBox(width: w, child: tile(i)),
+                  ],
+                );
+              },
+            )
+          else
+            for (var i = 0; i < cities.length; i++) ...[
+              tile(i),
+              const SizedBox(height: 12),
+            ],
         ],
       ),
     );

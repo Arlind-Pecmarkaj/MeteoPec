@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:meteo_pec/main.dart';
+import 'package:meteo_pec/models/units.dart';
 import 'package:meteo_pec/pages/home_page.dart';
 import 'package:meteo_pec/pages/settings_page.dart';
 import 'package:meteo_pec/services/storage.dart';
@@ -36,7 +37,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     // vetro semplice: niente shader, che nei test non ci sono
     slowPhone.value = true;
-    await tester.binding.setSurfaceSize(const Size(360, 800));
+    // telefono in verticale: anche MediaQuery deve vedere 360×800, se no
+    // le pagine pensano di essere in orizzontale (la finestra dei test di
+    // base è 800×600)
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
 
     final storage = await Storage.open();
     final controller = WeatherController(
@@ -144,6 +150,14 @@ void main() {
           .first,
     );
     expect(find.text('MeteoPec 0.2'), findsOneWidget);
+
+    // 9. unità del vento: toccando "mph" si salva e i dettagli cambiano
+    await tester.ensureVisible(find.text('mph'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('mph'));
+    await tester.pumpAndSettle();
+    expect(storage.getString('wind'), 'mph');
+    expect(controller.units.wind, WindUnit.mph);
 
     // chiude la SnackBar e i suoi timer prima della fine del test
     await tester.pump(const Duration(seconds: 5));

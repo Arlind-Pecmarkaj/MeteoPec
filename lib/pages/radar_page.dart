@@ -10,6 +10,7 @@ import '../services/weather_api.dart';
 import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../utils/format.dart';
+import '../utils/layout.dart';
 import '../widgets/glass_panel.dart';
 
 /// Radar della pioggia centrato sulla posizione del telefono.
@@ -226,13 +227,17 @@ class _RadarPageState extends State<RadarPage> {
   Widget _overlays(BuildContext context) {
     final style = context.style;
     final pad = widget.padding;
+    // in orizzontale il pannello dell'ora resta stretto, in alto a
+    // sinistra: largo come lo schermo coprirebbe metà mappa
+    final wide = Layout.of(context).wide;
     return Stack(
       children: [
         // sotto la barra di ricerca: ora dell'immagine e play/pausa
         Positioned(
           top: pad.top - 12,
           left: pad.left,
-          right: pad.right,
+          right: wide ? null : pad.right,
+          width: wide ? 380 : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

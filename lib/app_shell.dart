@@ -6,6 +6,7 @@ import 'pages/home_page.dart';
 import 'pages/radar_page.dart';
 import 'pages/settings_page.dart';
 import 'theme/app_style.dart';
+import 'utils/layout.dart';
 import 'widgets/edge_blur.dart';
 import 'widgets/glass_nav_bar.dart';
 import 'widgets/glass_panel.dart';
@@ -131,13 +132,23 @@ class _AppShellState extends State<AppShell> {
     final d = style.dims;
     final searching = _search.text.trim().length >= 2;
 
-    // spazio che le pagine lasciano sopra e sotto per le due barre
+    // in orizzontale la barra in basso è più bassa, con l'icona accanto
+    // al nome: l'altezza è quella che manca di più
+    final wide = Layout.of(context).wide;
+    final navHeight = wide ? d.navHeightWide : d.navHeight;
+
+    // spazio che le pagine lasciano sopra e sotto per le due barre. La barra
+    // in basso è alta navHeight più il bordo interno, sopra e sotto
     final topBar = safe.top + d.searchTop + d.searchHeight;
-    final bottomBar = safe.bottom + d.navBottom + d.navHeight;
+    final bottomBar =
+        safe.bottom + d.navBottom + navHeight + 2 * GlassNavBar.inset;
+    // in orizzontale la fotocamera può stare a sinistra o a destra
+    final left = d.screenPadding + safe.left;
+    final right = d.screenPadding + safe.right;
     final pagePadding = EdgeInsets.fromLTRB(
-      d.screenPadding,
+      left,
       topBar + 24,
-      d.screenPadding,
+      right,
       bottomBar + 28,
     );
 
@@ -238,7 +249,11 @@ class _AppShellState extends State<AppShell> {
                                   left: 0,
                                   right: 0,
                                   child: EdgeBlur(
-                                    size: topBar + d.edgeBlurLength,
+                                    // piena fino al bordo basso della barra
+                                    // di ricerca, poi sfuma fino a zero in
+                                    // un margine (lo stesso che la barra ha
+                                    // dal bordo dello schermo)
+                                    size: topBar + d.searchTop,
                                     solid: topBar,
                                     maxSigma: d.edgeBlur * edges.$1,
                                   ),
@@ -249,7 +264,9 @@ class _AppShellState extends State<AppShell> {
                                   left: 0,
                                   right: 0,
                                   child: EdgeBlur(
-                                    size: bottomBar + d.navBlurLength,
+                                    // piena fino al bordo alto della barra,
+                                    // poi sfuma fino a zero nel margine
+                                    size: bottomBar + d.navBottom,
                                     solid: bottomBar,
                                     maxSigma: d.navBlur * edges.$2,
                                     fromTop: false,
@@ -268,8 +285,8 @@ class _AppShellState extends State<AppShell> {
                     children: [
                       Positioned(
                         top: safe.top + d.searchTop,
-                        left: d.screenPadding,
-                        right: d.screenPadding,
+                        left: left,
+                        right: right,
                         child: GlassSearchBar(
                           controller: _search,
                           onSelected: _goHome,
@@ -277,9 +294,11 @@ class _AppShellState extends State<AppShell> {
                       ),
                       Positioned(
                         bottom: safe.bottom + d.navBottom,
-                        left: d.screenPadding,
-                        right: d.screenPadding,
+                        left: left,
+                        right: right,
                         child: GlassNavBar(
+                          height: navHeight,
+                          compact: wide,
                           items: _items,
                           selected: _index,
                           onSelected: (i) {

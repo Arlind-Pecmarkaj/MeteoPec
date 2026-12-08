@@ -2,6 +2,7 @@
 // Le soglie sono in °C e km/h, come i dati: si convertono solo i numeri
 // mostrati (formatTemp).
 
+import '../models/units.dart';
 import '../models/weather.dart';
 import 'format.dart';
 
@@ -57,13 +58,12 @@ String todaySentence(Weather w, {required bool fahrenheit}) => [
 ].where((s) => s.isNotEmpty).join(' ');
 
 /// Riassunto di un giorno della settimana, per il dettaglio.
-String daySentence(DailyWeather d) {
+String daySentence(DailyWeather d, {RainUnit rainUnit = RainUnit.mm}) {
   final rain = d.rainMm;
   if (d.rainChance >= 30) {
     final mm = switch (rain) {
       null || < 0.1 => '',
-      < 1 => ', meno di 1 mm in tutto',
-      _ => ', circa ${rain.round()} mm in tutto',
+      _ => ', ${rainUnit.about(rain)} in tutto',
     };
     final what = d.code.isSnow ? 'Neve' : 'Pioggia';
     final likely = d.rainChance >= 60 ? 'probabile' : 'possibile';

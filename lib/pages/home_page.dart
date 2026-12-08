@@ -6,6 +6,7 @@ import '../models/weather.dart';
 import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
 import '../utils/format.dart';
+import '../utils/layout.dart';
 import '../utils/phrases.dart';
 import '../widgets/detail_list.dart';
 import '../widgets/glass_panel.dart';
@@ -60,49 +61,92 @@ class HomePage extends StatelessWidget {
 
     final f = controller.fahrenheit;
     final text = Theme.of(context).textTheme;
+    final layout = Layout.of(context);
 
-    return RefreshIndicator(
+    final poster = _Poster(
+      city: city,
+      weather: weather,
+      loading: state.loading,
+      error: state.error,
+      fahrenheit: f,
+      onRetry: () => controller.refresh(city),
+      compact: layout.wide,
+    );
+
+    final rest = <Widget>[
+      _TodayCard(weather: weather, fahrenheit: f),
+      const SizedBox(height: 26),
+      Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: Text('PROSSIME 24 ORE', style: text.labelMedium),
+      ),
+      const SizedBox(height: 6),
+      TempLine(hours: weather.hourly, fahrenheit: f, firstLabel: 'Ora'),
+      const SizedBox(height: 18),
+      _DailyPanel(
+        days: weather.daily,
+        fahrenheit: f,
+        onOpen: (day) => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => DayPage(city: city, day: day, fahrenheit: f),
+          ),
+        ),
+      ),
+      const SizedBox(height: 14),
+      _Details(weather: weather, fahrenheit: f),
+      const SizedBox(height: 14),
+      Center(child: Text('Dati: Open-Meteo.com', style: text.labelMedium)),
+    ];
+
+    Widget list(EdgeInsets padding, List<Widget> children) => RefreshIndicator(
       onRefresh: () => controller.refresh(city),
       edgeOffset: padding.top,
       color: context.style.palette.accent,
       child: ListView(
         padding: padding,
         physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          _Poster(
-            city: city,
-            weather: weather,
-            loading: state.loading,
-            error: state.error,
-            fahrenheit: f,
-            onRetry: () => controller.refresh(city),
-          ),
-          // aria tra il confronto con ieri e la scheda sotto
-          const SizedBox(height: 32),
-          _TodayCard(weather: weather, fahrenheit: f),
-          const SizedBox(height: 26),
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: Text('PROSSIME 24 ORE', style: text.labelMedium),
-          ),
-          const SizedBox(height: 6),
-          TempLine(hours: weather.hourly, fahrenheit: f, firstLabel: 'Ora'),
-          const SizedBox(height: 18),
-          _DailyPanel(
-            days: weather.daily,
-            fahrenheit: f,
-            onOpen: (day) => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => DayPage(city: city, day: day, fahrenheit: f),
+        children: children,
+      ),
+    );
+
+    if (!layout.wide) {
+      return list(layout.center(padding), [
+        poster,
+        // aria tra il confronto con ieri e la scheda sotto
+        const SizedBox(height: 32),
+        ...rest,
+      ]);
+    }
+
+    // In orizzontale il manifesto resta fermo a sinistra e il resto scorre
+    // a destra. Il manifesto sta tutto dentro i margini delle barre, quindi
+    // la sfocatura sotto le barre tocca solo la colonna che scorre. Se
+    // l'altezza non basta si rimpicciolisce, non esce dallo schermo.
+    return Row(
+      children: [
+        SizedBox(
+          width: layout.size.width * 0.4,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              padding.left,
+              padding.top,
+              0,
+              padding.bottom,
+            ),
+            child: LayoutBuilder(
+              builder: (context, box) => Align(
+                alignment: Alignment.topLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(width: box.maxWidth, child: poster),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 14),
-          _Details(weather: weather, fahrenheit: f),
-          const SizedBox(height: 14),
-          Center(child: Text('Dati: Open-Meteo.com', style: text.labelMedium)),
-        ],
-      ),
+        ),
+        Expanded(child: list(padding.copyWith(left: Layout.columnGap), rest)),
+      ],
     );
   }
 }
@@ -117,6 +161,7 @@ class _Poster extends StatelessWidget {
     required this.error,
     required this.fahrenheit,
     required this.onRetry,
+    this.compact = false,
   });
 
   final City city;
@@ -125,6 +170,10 @@ class _Poster extends StatelessWidget {
   final String? error;
   final bool fahrenheit;
   final VoidCallback onRetry;
+
+  /// in orizzontale: meno aria tra il nome e la temperatura, così il
+  /// manifesto si rimpicciolisce meno per stare in altezza
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +206,7 @@ class _Poster extends StatelessWidget {
           ),
           // abbastanza spazio da lasciar vedere il cielo, non tanto da
           // staccare il nome dalla temperatura
-          const SizedBox(height: 36),
+          SizedBox(height: compact ? 8 : 36),
           // il testo grande non deve uscire dallo spazio: con un font di
           // sistema molto grande si rimpicciolisce
           FittedBox(
@@ -561,6 +610,7 @@ class _Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = weather.current;
+    final units = WeatherScope.of(context).units;
     final today = weather.today;
     return DetailList(
       title: 'ADESSO',
@@ -575,7 +625,7 @@ class _Details extends StatelessWidget {
           icon: Icons.air_rounded,
           label: 'Vento',
           note: windPhrase(now.windSpeed),
-          value: '${now.windSpeed.round()} km/h',
+          value: units.wind.format(now.windSpeed),
         ),
         DetailItem(
           icon: Icons.water_drop_outlined,
@@ -594,7 +644,7 @@ class _Details extends StatelessWidget {
           icon: Icons.speed_rounded,
           label: 'Pressione',
           note: pressurePhrase(now.pressure),
-          value: '${now.pressure} hPa',
+          value: units.pressure.format(now.pressure),
         ),
         DetailItem(
           icon: Icons.wb_twilight_rounded,

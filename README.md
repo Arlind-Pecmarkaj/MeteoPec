@@ -25,17 +25,17 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 - [x] Radar della pioggia delle ultime 2 ore, centrato sulla posizione (RainViewer)
 - [x] Ricerca di una città per nome
 - [x] Lista di città preferite, con possibilità di aggiungerle e toglierle
-- [ ] Cambio di unità (°C/°F, km/h/mph)
+- [x] Cambio di unità: temperatura (°C/°F), vento (km/h, m/s, mph, nodi), pressione (hPa, mmHg, inHg), pioggia (mm, pollici)
 
 ### Interfaccia
 
-- [ ] Palette di tre colori: bianco e azzurro come base, arancio per gli accenti
-- [ ] Pannelli in stile liquid glass (blur, bordo a gradiente, riflesso)
-- [ ] Barra di navigazione in basso in vetro
+- [x] Palette di tre colori: bianco e azzurro come base, arancio per gli accenti
+- [x] Pannelli in stile liquid glass (blur, bordo a gradiente, riflesso)
+- [x] Barra di navigazione in basso in vetro
 - [x] Sfondo animato che dipende dalle condizioni e dall'ora del giorno
 - [ ] Animazioni a molla nei controlli e nelle transizioni tra schermate
-- [ ] Layout adattivo: verticale e orizzontale, telefono e tablet
-- [ ] Tema scuro con il nero al posto del bianco, da valutare quando si vede la resa
+- [x] Layout adattivo: verticale e orizzontale, telefono e tablet
+- [x] Tema scuro con il nero al posto del bianco
 
 ### Dati e persistenza
 
@@ -50,7 +50,7 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 1. Home: meteo della città selezionata, orario e settimanale
 2. Radar: mappa della pioggia sulla posizione del telefono, con l'animazione delle ultime 2 ore. Se il permesso di posizione è negato mostra la città della Home
 3. Città: preferiti e ricerca
-4. Opzioni: unità, tema, informazioni
+4. Opzioni: unità di misura, tema, informazioni
 
 La navigazione tra le schermate è con la barra in basso.
 

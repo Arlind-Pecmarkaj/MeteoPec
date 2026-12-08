@@ -11,7 +11,7 @@ import '../models/city.dart';
 /// Cosa si salva:
 /// - la lista delle città preferite e quella selezionata
 /// - l'ultima previsione scaricata per ogni città, per l'uso senza rete
-/// - le impostazioni (°F, tema scuro, telefono lento)
+/// - le impostazioni (unità di misura, tema scuro, telefono lento)
 ///
 /// Tutti i valori sono stringhe (il JSON) o booleani/interi. Una copia sta
 /// sempre anche in [_memory]: le letture sono immediate e, se il salvataggio
@@ -133,4 +133,7 @@ class Storage {
 
   bool getBool(String key) => _get<bool>(key) ?? false;
   Future<void> setBool(String key, bool value) => _set(key, value);
+
+  String? getString(String key) => _get<String>(key);
+  Future<void> setString(String key, String value) => _set(key, value);
 }

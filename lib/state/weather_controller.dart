@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../models/city.dart';
+import '../models/units.dart';
 import '../models/weather.dart';
 import '../services/storage.dart';
 import '../services/weather_api.dart';
@@ -58,6 +59,18 @@ class WeatherController extends ChangeNotifier {
   City? get selected => _selected;
   bool get fahrenheit => _fahrenheit;
 
+  WindUnit _wind = WindUnit.kmh;
+  PressureUnit _pressure = PressureUnit.hPa;
+  RainUnit _rain = RainUnit.mm;
+
+  /// tutte le unità scelte nelle Opzioni
+  Units get units => Units(
+    fahrenheit: _fahrenheit,
+    wind: _wind,
+    pressure: _pressure,
+    rain: _rain,
+  );
+
   CityWeather weatherOf(City city) => _weather[city.id] ?? const CityWeather();
 
   /// Carica preferiti, impostazioni e cache dal disco, poi aggiorna tutto
@@ -69,6 +82,12 @@ class WeatherController extends ChangeNotifier {
         _cities.where((c) => c.id == selectedId).firstOrNull ??
         _cities.firstOrNull;
     _fahrenheit = _storage.getBool('fahrenheit');
+    // salvate col nome dell'enum; un nome sconosciuto torna al metrico
+    T load<T extends Enum>(List<T> values, String key, T fallback) =>
+        values.asNameMap()[_storage.getString(key)] ?? fallback;
+    _wind = load(WindUnit.values, 'wind', WindUnit.kmh);
+    _pressure = load(PressureUnit.values, 'pressure', PressureUnit.hPa);
+    _rain = load(RainUnit.values, 'rain', RainUnit.mm);
 
     for (final city in _cities) {
       final cached = _storage.loadWeather(city.id);
@@ -192,6 +211,24 @@ class WeatherController extends ChangeNotifier {
   set fahrenheit(bool value) {
     _fahrenheit = value;
     _storage.setBool('fahrenheit', value);
+    notifyListeners();
+  }
+
+  set wind(WindUnit value) {
+    _wind = value;
+    _storage.setString('wind', value.name);
+    notifyListeners();
+  }
+
+  set pressure(PressureUnit value) {
+    _pressure = value;
+    _storage.setString('pressure', value.name);
+    notifyListeners();
+  }
+
+  set rain(RainUnit value) {
+    _rain = value;
+    _storage.setString('rain', value.name);
     notifyListeners();
   }
 

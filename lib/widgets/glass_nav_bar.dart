@@ -17,11 +17,22 @@ class GlassNavBar extends StatelessWidget {
     required this.items,
     required this.selected,
     required this.onSelected,
+    required this.height,
+    this.compact = false,
   });
 
   final List<NavItem> items;
   final int selected;
   final ValueChanged<int> onSelected;
+
+  /// altezza delle voci; la barra è più alta di 2 × [inset]
+  final double height;
+
+  /// in orizzontale: icona accanto al nome invece che sopra
+  final bool compact;
+
+  /// bordo tra la barra e le voci
+  static const inset = 6.0;
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +45,9 @@ class GlassNavBar extends StatelessWidget {
       radius: style.dims.navRadius,
       bar: true,
       child: Padding(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(inset),
         child: SizedBox(
-          height: style.dims.navHeight,
+          height: height,
           child: Stack(
             children: [
               AnimatedAlign(
@@ -61,7 +72,11 @@ class GlassNavBar extends StatelessWidget {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onSelected(i),
-                        child: _Entry(item: items[i], active: i == selected),
+                        child: _Entry(
+                          item: items[i],
+                          active: i == selected,
+                          compact: compact,
+                        ),
                       ),
                     ),
                 ],
@@ -117,30 +132,44 @@ class _Lens extends StatelessWidget {
 }
 
 class _Entry extends StatelessWidget {
-  const _Entry({required this.item, required this.active});
+  const _Entry({
+    required this.item,
+    required this.active,
+    required this.compact,
+  });
 
   final NavItem item;
   final bool active;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final p = AppStyle.of(context).palette;
     final color = active ? p.text : p.textSoft;
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(item.icon, color: color, size: 24),
-        const SizedBox(height: 2),
-        Text(
-          item.label,
-          style: TextStyle(
-            color: color,
-            fontSize: 12,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-            shadows: p.textShadows,
-          ),
-        ),
-      ],
+    final icon = Icon(item.icon, color: color, size: compact ? 22 : 24);
+    final label = Text(
+      item.label,
+      maxLines: 1,
+      style: TextStyle(
+        color: color,
+        fontSize: compact ? 14 : 12,
+        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+        shadows: p.textShadows,
+      ),
     );
+    // in orizzontale la barra è bassa e larga: icona e nome affiancati
+    // Center: la riga prende l'altezza del contenuto e senza starebbe in
+    // alto nella barra
+    return compact
+        ? Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [icon, const SizedBox(width: 8), label],
+            ),
+          )
+        : Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [icon, const SizedBox(height: 2), label],
+          );
   }
 }

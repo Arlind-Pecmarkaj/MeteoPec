@@ -10,14 +10,13 @@ class AppDimensions {
     required this.searchRadius,
     required this.searchTop,
     required this.navHeight,
+    required this.navHeightWide,
     required this.navRadius,
     required this.navPillRadius,
     required this.navBottom,
     required this.rimWidth,
     required this.edgeBlur,
-    required this.edgeBlurLength,
     required this.navBlur,
-    required this.navBlurLength,
     required this.tempSize,
     required this.titleSize,
     required this.headingSize,
@@ -41,6 +40,8 @@ class AppDimensions {
 
   // barra in basso
   final double navHeight;
+  // la stessa barra in orizzontale, con l'icona accanto al nome
+  final double navHeightWide;
   final double navRadius;
   final double navPillRadius;
   final double navBottom;
@@ -48,15 +49,13 @@ class AppDimensions {
   // bordo della lente del selettore
   final double rimWidth;
 
-  // sfocatura del contenuto che scorre sotto le barre: forza di ogni fascia
-  // e lunghezza della zona sfocata oltre il bordo della barra
+  // forza della sfocatura del contenuto che scorre sotto la barra in alto
+  // e sotto quella in basso. La lunghezza non è un valore a parte: è piena
+  // fino al bordo interno della barra e sfuma fino a zero in un margine
+  // oltre, lo stesso che la barra ha dal bordo dello schermo (searchTop in
+  // alto, navBottom in basso)
   final double edgeBlur;
-  final double edgeBlurLength;
-
-  // la stessa cosa sotto la barra in basso: più leggera e corta, copre
-  // solo la barra e appena sopra, per non mangiare il fondo della pagina
   final double navBlur;
-  final double navBlurLength;
 
   // testi
   final double tempSize;

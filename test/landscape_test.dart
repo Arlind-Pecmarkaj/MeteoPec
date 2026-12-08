@@ -18,9 +18,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   final forecast = File('test/fixtures/forecast.json').readAsStringSync();
+  final air = File('test/fixtures/air.json').readAsStringSync();
   final client = MockClient(
     (req) async => http.Response(
-      forecast,
+      req.url.host.startsWith('air-quality') ? air : forecast,
       200,
       headers: {'content-type': 'application/json; charset=utf-8'},
     ),

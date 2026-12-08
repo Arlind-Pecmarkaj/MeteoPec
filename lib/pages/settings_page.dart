@@ -164,6 +164,10 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 6),
           Text('Dati meteo: Open-Meteo.com', style: text.bodyMedium),
           Text('Radar: RainViewer · mappe: Esri', style: text.bodyMedium),
+          Text(
+            "Qualità dell'aria: Copernicus CAMS, via Open-Meteo",
+            style: text.bodyMedium,
+          ),
           Text('Nomi dei luoghi: OpenStreetMap', style: text.bodyMedium),
         ],
       ),

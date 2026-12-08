@@ -10,7 +10,8 @@ import '../models/city.dart';
 ///
 /// Cosa si salva:
 /// - la lista delle città preferite e quella selezionata
-/// - l'ultima previsione scaricata per ogni città, per l'uso senza rete
+/// - l'ultima previsione e qualità dell'aria di ogni città, per l'uso
+///   senza rete
 /// - le impostazioni (unità di misura, tema scuro, telefono lento)
 ///
 /// Tutti i valori sono stringhe (il JSON) o booleani/interi. Una copia sta
@@ -142,7 +143,29 @@ class Storage {
     jsonEncode({'fetchedAt': fetchedAt.toIso8601String(), 'data': data}),
   );
 
-  Future<void> removeWeather(int cityId) => _set(_weatherKey(cityId), null);
+  /// Toglie meteo e aria salvati della città.
+  Future<void> removeWeather(int cityId) async {
+    await _set(_weatherKey(cityId), null);
+    await _set(_airKey(cityId), null);
+  }
+
+  // ---- cache della qualità dell'aria ----
+
+  static String _airKey(int cityId) => 'air_$cityId';
+
+  /// L'ultima risposta del servizio dell'aria, così com'era arrivata.
+  Map<String, dynamic>? loadAir(int cityId) {
+    final raw = _get<String>(_airKey(cityId));
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveAir(int cityId, Map<String, dynamic> data) =>
+      _set(_airKey(cityId), jsonEncode(data));
 
   // ---- impostazioni ----
 

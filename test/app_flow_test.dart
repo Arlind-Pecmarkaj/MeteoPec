@@ -22,9 +22,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   final search = File('test/fixtures/search_bolo.json').readAsStringSync();
   final forecast = File('test/fixtures/forecast.json').readAsStringSync();
+  final air = File('test/fixtures/air.json').readAsStringSync();
 
   final client = MockClient((req) async {
-    final body = req.url.host.startsWith('geocoding') ? search : forecast;
+    final host = req.url.host;
+    final body = host.startsWith('geocoding')
+        ? search
+        : host.startsWith('air-quality')
+        ? air
+        : forecast;
     return http.Response(
       body,
       200,
@@ -78,6 +84,13 @@ void main() {
       200,
       scrollable: homeList,
     );
+    // in fondo la qualità dell'aria, che arriva da un altro servizio
+    await tester.scrollUntilVisible(
+      find.text('ARIA'),
+      200,
+      scrollable: homeList,
+    );
+    expect(find.textContaining('Pollini'), findsOneWidget);
 
     // 1b. toccando un giorno si apre il dettaglio, e col tasto si torna
     final secondDay = find.byIcon(Icons.chevron_right_rounded).at(1);

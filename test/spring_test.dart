@@ -13,14 +13,17 @@ void main() {
     expect(c.transform(0.5), inInclusiveRange(0.5, 1));
   });
 
-  test('il cambio di pagina non supera la pagina e dura meno di un secondo', () {
-    final c = SpringCurve(Springs.page);
-    for (var t = 0.0; t <= 1; t += 0.01) {
-      expect(c.transform(t), lessThanOrEqualTo(1.0001));
-    }
-    expect(c.settle, lessThan(const Duration(seconds: 1)));
-    expect(c.settle, greaterThan(const Duration(milliseconds: 250)));
-  });
+  test(
+    'il cambio di pagina non supera la pagina e dura meno di un secondo',
+    () {
+      final c = SpringCurve(Springs.page);
+      for (var t = 0.0; t <= 1; t += 0.01) {
+        expect(c.transform(t), lessThanOrEqualTo(1.0001));
+      }
+      expect(c.settle, lessThan(const Duration(seconds: 1)));
+      expect(c.settle, greaterThan(const Duration(milliseconds: 250)));
+    },
+  );
 
   test('la pillola supera l\'arrivo di poco e torna indietro', () {
     final sim = SpringSimulation(Springs.selector, 0, 1, 0);

@@ -10,6 +10,7 @@ import '../utils/layout.dart';
 import '../utils/spring.dart';
 import '../utils/phrases.dart';
 import '../widgets/detail_list.dart';
+import '../widgets/air_panel.dart';
 import '../widgets/glass_panel.dart';
 import '../widgets/location_error.dart';
 import '../widgets/temp_line.dart';
@@ -106,6 +107,10 @@ class HomePage extends StatelessWidget {
       const SizedBox(height: 14),
       _Details(weather: weather, fahrenheit: f),
       const SizedBox(height: 14),
+      if (state.air case final air?) ...[
+        AirPanel(air: air),
+        const SizedBox(height: 14),
+      ],
       Center(child: Text('Dati: Open-Meteo.com', style: text.labelMedium)),
     ];
 

@@ -23,6 +23,7 @@ Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono
 - [x] Previsione oraria per le prossime 24 ore
 - [x] Previsione per i prossimi 7 giorni con minima e massima
 - [x] Alba e tramonto
+- [x] Qualità dell'aria (indice europeo EAQI, polveri sottili, NO₂, ozono) e pollini, dal servizio Copernicus CAMS tramite Open-Meteo
 - [x] Posizione corrente tramite GPS, nella Home (si aggiorna da sola) e nel radar
 - [x] Radar della pioggia delle ultime 2 ore, centrato sulla posizione (RainViewer)
 - [x] Avviso pioggia: una notifica se piove entro un'ora, anche ad app chiusa (controllo ogni 15 minuti con WorkManager)

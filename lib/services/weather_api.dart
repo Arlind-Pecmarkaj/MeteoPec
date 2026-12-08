@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../models/air_quality.dart';
 import '../models/city.dart';
 
 /// Errore di rete o risposta inattesa, con un messaggio già da mostrare.
@@ -91,6 +92,25 @@ class WeatherApi {
       'forecast_days': '7',
       // anche ieri, per dire "più fresco di ieri"
       'past_days': '1',
+    });
+    return _get(uri);
+  }
+
+  /// Qualità dell'aria e pollini adesso per [city]: un altro servizio di
+  /// Open-Meteo, anche questo senza chiave.
+  Future<Map<String, dynamic>> airQuality(City city) {
+    final uri = Uri.https('air-quality-api.open-meteo.com', '/v1/air-quality', {
+      'latitude': city.latitude.toString(),
+      'longitude': city.longitude.toString(),
+      'current': [
+        'european_aqi',
+        'pm2_5',
+        'pm10',
+        'nitrogen_dioxide',
+        'ozone',
+        ...AirQuality.pollenNames.keys,
+      ].join(','),
+      'timezone': 'auto',
     });
     return _get(uri);
   }

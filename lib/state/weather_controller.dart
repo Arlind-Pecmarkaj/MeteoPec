@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../models/air_quality.dart';
 import '../models/city.dart';
 import '../models/units.dart';
 import '../models/weather.dart';
@@ -14,18 +15,27 @@ import '../services/weather_api.dart';
 /// Stato del meteo di una città: i dati (anche vecchi, dalla cache), se è in
 /// corso un aggiornamento e l'eventuale errore dell'ultimo tentativo.
 class CityWeather {
-  const CityWeather({this.weather, this.loading = false, this.error});
+  const CityWeather({this.weather, this.air, this.loading = false, this.error});
 
   final Weather? weather;
+
+  /// qualità dell'aria: può mancare anche quando il meteo c'è (è un
+  /// servizio diverso, che può non rispondere)
+  final AirQuality? air;
   final bool loading;
   final String? error;
 
-  CityWeather copyWith({Weather? weather, bool? loading, String? error}) =>
-      CityWeather(
-        weather: weather ?? this.weather,
-        loading: loading ?? this.loading,
-        error: error,
-      );
+  CityWeather copyWith({
+    Weather? weather,
+    AirQuality? air,
+    bool? loading,
+    String? error,
+  }) => CityWeather(
+    weather: weather ?? this.weather,
+    air: air ?? this.air,
+    loading: loading ?? this.loading,
+    error: error,
+  );
 }
 
 /// Il cuore dell'app: tiene le città preferite, quella selezionata e il meteo
@@ -140,8 +150,10 @@ class WeatherController extends ChangeNotifier {
       final cached = _storage.loadWeather(city.id);
       if (cached == null) continue;
       try {
+        final air = _storage.loadAir(city.id);
         _weather[city.id] = CityWeather(
           weather: Weather.fromJson(cached.$1, fetchedAt: cached.$2),
+          air: air == null ? null : AirQuality.fromJson(air),
         );
       } catch (_) {
         // formato cambiato tra una versione e l'altra: si ignora
@@ -272,11 +284,16 @@ class WeatherController extends ChangeNotifier {
     _weather[city.id] = old.copyWith(loading: true, error: old.error);
     notifyListeners();
 
+    // l'aria si chiede insieme al meteo, non dopo: si aspetta una volta sola
+    final air = _downloadAir(city);
     try {
       final json = await _api.forecast(city);
       final now = DateTime.now();
       final weather = Weather.fromJson(json, fetchedAt: now);
-      _weather[city.id] = CityWeather(weather: weather);
+      _weather[city.id] = CityWeather(
+        weather: weather,
+        air: await air ?? old.air,
+      );
       await _storage.saveWeather(city.id, json, now);
     } on WeatherApiException catch (e) {
       _weather[city.id] = old.copyWith(loading: false, error: e.message);
@@ -290,6 +307,19 @@ class WeatherController extends ChangeNotifier {
     // non sta tra i preferiti ma resta)
     if (!_all.contains(city)) _weather.remove(city.id);
     notifyListeners();
+  }
+
+  /// La qualità dell'aria, o null se il servizio non risponde: allora si
+  /// tiene quella di prima, e il meteo si mostra lo stesso.
+  Future<AirQuality?> _downloadAir(City city) async {
+    try {
+      final json = await _api.airQuality(city);
+      final air = AirQuality.fromJson(json);
+      await _storage.saveAir(city.id, json);
+      return air;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> refreshAll() => Future.wait(_all.map(refresh));

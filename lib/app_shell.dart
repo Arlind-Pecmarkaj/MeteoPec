@@ -29,7 +29,7 @@ class _AppShellState extends State<AppShell> {
     NavItem(Icons.location_city_rounded, 'Città'),
     // "Impostazioni" non sta nella pillola: con quattro voci è larga ~79
     // punti e con i bordi a semicerchio all'altezza del testo ne restano ~63.
-    // Il titolo della pagina resta "Impostazioni".
+    // Anche il titolo della pagina è "Opzioni".
     NavItem(Icons.tune_rounded, 'Opzioni'),
   ];
 
@@ -249,9 +249,9 @@ class _AppShellState extends State<AppShell> {
                                   left: 0,
                                   right: 0,
                                   child: EdgeBlur(
-                                    size: bottomBar + d.edgeBlurLength,
+                                    size: bottomBar + d.navBlurLength,
                                     solid: bottomBar,
-                                    maxSigma: d.edgeBlur * edges.$2,
+                                    maxSigma: d.navBlur * edges.$2,
                                     fromTop: false,
                                   ),
                                 ),

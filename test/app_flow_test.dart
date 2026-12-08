@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(storage.getBool('fahrenheit'), isTrue);
 
-    // 8. pagina Impostazioni, scorrendo col dito verso sinistra dalla
+    // 8. pagina Opzioni, scorrendo col dito verso sinistra dalla
     // pagina Città: si apre senza testo che esce dai pannelli (un overflow
     // farebbe fallire il test)
     await tester.drag(find.text('Le tue città'), const Offset(-300, 0));

@@ -8,7 +8,7 @@ import '../../theme/app_style.dart';
 import 'sky_colors.dart';
 
 /// Solo in debug: forza una scena per provare tutti i cieli senza aspettare
-/// che piova davvero. Si sceglie nelle Impostazioni.
+/// che piova davvero. Si sceglie nelle Opzioni.
 final debugSkyOverride = ValueNotifier<SkyScene?>(null);
 
 /// Calcola la scena del cielo per la città selezionata e la mette a

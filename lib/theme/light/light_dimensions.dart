@@ -16,6 +16,8 @@ const lightDimensions = AppDimensions(
   rimWidth: 1.4,
   edgeBlur: 5,
   edgeBlurLength: 80,
+  navBlur: 3,
+  navBlurLength: 16,
   tempSize: 96,
   titleSize: 30,
   headingSize: 17,

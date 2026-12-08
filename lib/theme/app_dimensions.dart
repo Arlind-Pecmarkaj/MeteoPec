@@ -16,6 +16,8 @@ class AppDimensions {
     required this.rimWidth,
     required this.edgeBlur,
     required this.edgeBlurLength,
+    required this.navBlur,
+    required this.navBlurLength,
     required this.tempSize,
     required this.titleSize,
     required this.headingSize,
@@ -50,6 +52,11 @@ class AppDimensions {
   // e lunghezza della zona sfocata oltre il bordo della barra
   final double edgeBlur;
   final double edgeBlurLength;
+
+  // la stessa cosa sotto la barra in basso: più leggera e corta, copre
+  // solo la barra e appena sopra, per non mangiare il fondo della pagina
+  final double navBlur;
+  final double navBlurLength;
 
   // testi
   final double tempSize;

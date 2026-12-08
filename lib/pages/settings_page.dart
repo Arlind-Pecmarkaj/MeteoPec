@@ -30,7 +30,7 @@ class _SettingsPageState extends State<SettingsPage> {
       padding: widget.padding,
       children: [
         const SizedBox(height: 12),
-        Text('Impostazioni', style: text.titleLarge),
+        Text('Opzioni', style: text.titleLarge),
         const SizedBox(height: 16),
         GlassPanel(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),

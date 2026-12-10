@@ -2,87 +2,128 @@
 
 Progetto per l'esame di Programmazione Di Dispositivi Mobili e Interfacce Utente, sessione invernale A.A. 2026/27.
 
-Nome: Arlind Pec
-Matricola: _da inserire_
-
-Versione attuale: 1.0
+- **Nome:** Arlind Pecmarkaj
+- **Matricola:** _da inserire_
+- **Titolo:** MeteoPec, il meteo in vetro liquido
+- **Versione:** 1.0 ([APK firmato nelle Release](https://github.com/Arlind-Pecmarkaj/MeteoPec/releases))
 
 ## L'idea
 
-MeteoPec è un'app meteo per Android scritta in Flutter. Mostra il tempo attuale e le previsioni per le città che si seguono, con un'interfaccia che prova a rifare lo stile "liquid glass" visto da Apple negli ultimi anni: pannelli di vetro semitrasparenti, sfocatura dello sfondo, riflessi sui bordi.
+MeteoPec è un'app meteo scritta in Flutter, pensata per Android e che gira anche nel browser. Mostra il tempo per la posizione attuale e per le città che si seguono, con un'interfaccia che riprende lo stile "liquid glass": pannelli di vetro che sfocano e rifrangono un cielo animato, che cambia con il meteo e con l'ora del giorno.
 
-Lo sfondo cambia in base al meteo (sereno, nuvoloso, pioggia, notte) e fa da base per i pannelli in vetro, che senza qualcosa di colorato dietro non si vedrebbero.
+Funzionalità principali:
 
-## Funzionalità previste
+- meteo attuale (temperatura, percepita, vento, umidità, pressione, UV), le prossime 24 ore e i prossimi 7 giorni, con il dettaglio ora per ora di ogni giorno
+- un riassunto a parole della giornata ("Serve il cappotto. Niente pioggia in vista.") e la pioggia dei prossimi minuti
+- qualità dell'aria (indice europeo, polveri sottili, NO₂, ozono) e pollini
+- radar della pioggia delle ultime 2 ore sulla posizione del telefono
+- avviso pioggia: una notifica se piove entro un'ora, anche ad app chiusa (solo Android)
+- ricerca delle città, preferiti, unità di misura a scelta, tema chiaro e scuro
+- funziona anche senza rete, con l'ultimo meteo scaricato
 
-Quello che segue è il piano, non lo stato attuale. Man mano che le cose vengono fatte le spunto.
+## Come si usa
 
-### Meteo
+L'app ha quattro pagine, che si cambiano con la barra di vetro in basso o scorrendo col dito:
 
-- [x] Meteo attuale: temperatura, temperatura percepita, condizioni, vento, umidità, pressione, indice UV
-- [x] Previsione oraria per le prossime 24 ore
-- [x] Previsione per i prossimi 7 giorni con minima e massima
-- [x] Alba e tramonto
-- [x] Qualità dell'aria (indice europeo EAQI, polveri sottili, NO₂, ozono) e pollini, dal servizio Copernicus CAMS tramite Open-Meteo
-- [x] Posizione corrente tramite GPS, nella Home (si aggiorna da sola) e nel radar
-- [x] Radar della pioggia delle ultime 2 ore, centrato sulla posizione (RainViewer)
-- [x] Avviso pioggia: una notifica se piove entro un'ora, anche ad app chiusa (controllo ogni 15 minuti con WorkManager)
-- [x] Ricerca di una città per nome
-- [x] Lista di città preferite, con possibilità di aggiungerle e toglierle
-- [x] Cambio di unità: temperatura (°C/°F), vento (km/h, m/s, mph, nodi), pressione (hPa, mmHg, inHg), pioggia (mm, pollici)
+| Pagina | Cosa c'è |
+|---|---|
+| **Home** | il meteo della città scelta: in alto il numero grande e la frase del giorno, poi le 24 ore, i 7 giorni e la qualità dell'aria |
+| **Radar** | la mappa della pioggia, centrata sulla posizione, con l'animazione delle ultime 2 ore |
+| **Città** | la posizione attuale in cima, poi i preferiti |
+| **Opzioni** | tema, modalità telefono lento, avviso pioggia, unità di misura |
 
-### Interfaccia
+Le azioni più comuni:
 
-- [x] Palette di tre colori: bianco e azzurro come base, arancio per gli accenti
-- [x] Pannelli in stile liquid glass (blur, bordo a gradiente, riflesso)
-- [x] Barra di navigazione in basso in vetro
-- [x] Sfondo animato che dipende dalle condizioni e dall'ora del giorno
-- [x] Animazioni a molla nei controlli e nelle transizioni tra schermate (fisica di Flutter, vedi lib/utils/spring.dart)
-- [x] Layout adattivo: verticale e orizzontale, telefono e tablet
-- [x] Tema scuro con il nero al posto del bianco
-- [x] Icona "PeC" con la C a forma di sole: icona adattiva vettoriale, anche a tema su Android 13+ (disegno in design/icon.svg)
+- **cercare una città:** si scrive nella barra in alto, presente in tutte le pagine. Toccando un risultato la città si aggiunge ai preferiti e si apre in Home
+- **cambiare città:** in Città si tocca una scheda; la prima, con la freccia, segue il GPS
+- **togliere una città:** in Città si scorre la scheda verso sinistra
+- **vedere un giorno:** in Home si tocca un giorno della settimana, si apre il dettaglio ora per ora
+- **aggiornare:** in Home si trascina verso il basso
+- **cambiare le unità:** in Opzioni si tocca l'unità voluta (°C/°F, km/h, m/s, mph, nodi, hPa, mmHg, inHg, mm, pollici)
 
-### Dati e persistenza
+| Home | 7 giorni | Dettaglio di un giorno | Opzioni |
+|---|---|---|---|
+| ![Home](docs/screenshots/home.png) | ![7 giorni](docs/screenshots/giorni.png) | ![Giorno](docs/screenshots/giorno.png) | ![Opzioni](docs/screenshots/opzioni.png) |
 
-- [x] Dati da un servizio meteo remoto via HTTP (Open-Meteo, non serve una chiave)
-- [x] Geocoding delle città con lo stesso servizio, e nome del luogo dalla posizione con Nominatim (OpenStreetMap)
-- [x] Salvataggio sul dispositivo di preferiti, unità e tema
-- [x] Cache dell'ultimo meteo scaricato, così l'app mostra qualcosa anche senza rete
-- [x] Gestione degli errori di rete e dei permessi di posizione e notifiche negati
+In orizzontale, e sui tablet, le pagine si dispongono su due colonne. Qui la versione web:
 
-## Schermate
+![Versione web in orizzontale](docs/screenshots/web.png)
 
-1. Home: meteo della posizione attuale o della città scelta, orario e settimanale
-2. Radar: mappa della pioggia sulla posizione del telefono, con l'animazione delle ultime 2 ore. Se il permesso di posizione è negato mostra la città della Home
-3. Città: la posizione attuale in cima, poi i preferiti e la ricerca
-4. Opzioni: unità di misura, tema, avviso pioggia, informazioni
+## Tecnologia
 
-La navigazione tra le schermate è con la barra in basso o scorrendo col dito. La pillola della barra si sposta con una molla e si allunga un poco mentre corre; città, giorni e scelte nelle Opzioni si abbassano sotto il dito e tornano su con una molla.
+### Struttura
 
-## Screenshot
+```
+lib/
+  models/    dati (Weather, City, AirQuality, unità) letti dal JSON delle API
+  services/  rete, disco, GPS, avviso pioggia: le pagine non li toccano mai
+  state/     WeatherController, lo stato dell'app
+  pages/     le quattro pagine e il dettaglio del giorno
+  widgets/   vetro, barra, cielo animato, grafico delle temperature
+  theme/     palette, tema chiaro e scuro, ThemeController
+```
 
-Da aggiungere.
+Lo stato sta in due `ChangeNotifier`: `WeatherController` (città, meteo di ognuna, unità, avviso pioggia) e `ThemeController` (tema e modalità lenta). Arrivano alle pagine con **provider**: chi legge con `context.watch` si ridisegna da solo quando cambiano, nei gestori degli eventi si usa `context.read`.
+
+### Pacchetti
+
+| Pacchetto | Perché |
+|---|---|
+| `provider` | gestione dello stato: porta i due controller a tutte le pagine |
+| `http` | le chiamate ai servizi meteo |
+| `shared_preferences` | salvataggio di preferiti, impostazioni e cache |
+| `geolocator` | posizione GPS |
+| `flutter_map`, `latlong2` | la mappa del radar |
+| `liquid_glass_renderer` | i pannelli di vetro (rifrazione e riflessi con uno shader) |
+| `workmanager` | il controllo della pioggia ogni 15 minuti in background |
+| `flutter_local_notifications` | la notifica dell'avviso pioggia |
+
+### Dati e rete
+
+- **Open-Meteo** (senza chiave) per previsioni, ricerca delle città e qualità dell'aria (Copernicus CAMS)
+- **Nominatim** (OpenStreetMap) per il nome del luogo dalle coordinate GPS
+- **RainViewer** per le immagini del radar, sopra le mappe di Esri
+
+Sul dispositivo, con `shared_preferences`, si salvano le città, le impostazioni e l'ultima risposta di ogni città in JSON. All'avvio l'app mostra subito la cache e intanto aggiorna; se la rete manca resta il dato vecchio, con l'ora dell'ultimo aggiornamento. Gli errori di rete e i permessi negati (posizione, notifiche) hanno un messaggio nella pagina invece di un crash.
+
+### Scelte particolari
+
+- **Cielo animato** disegnato a mano con un `CustomPainter`: sole, luna, stelle, nuvole, pioggia, neve e lampi sono funzioni del tempo, senza stato, e cambiando meteo la scena vecchia sfuma nella nuova.
+- **Sfocatura sotto le barre** con uno shader GLSL scritto per l'app (`shaders/edge_blur.frag`): più il contenuto si avvicina alla barra, più è sfocato, senza scalini.
+- **Animazioni a molla** (`lib/utils/spring.dart`) con la fisica di Flutter: la pillola della barra si allunga mentre corre, le schede si abbassano sotto il dito.
+- **Modalità telefono lento** che sostituisce il vetro con pannelli semplici, per i telefoni dove gli shader pesano.
+- **Layout adattivo** (`lib/utils/layout.dart`): una colonna in verticale, una colonna centrata sui tablet, due colonne in orizzontale.
+
+### Piattaforme
+
+L'app è fatta per **Android** e gira anche **nel browser** (`flutter run -d chrome`). Sul web c'è tutto tranne l'avviso pioggia, perché lì non esistono lavori in background né notifiche locali: l'interruttore nelle Opzioni non compare.
+
+### Problemi risolti
+
+- **Crash all'avvio della build di release:** dalla 2.5 `shared_preferences_android` (e `path_provider_android` dalla 2.3) usano JNI, e con questa versione di Flutter la libreria nativa non finiva nell'APK. Ho bloccato le due versioni precedenti in `pubspec.yaml`.
+- **Eccezione cambiando pagina:** `liquid_glass_renderer` invertiva una matrice che per le pagine fuori schermo è nulla. In `third_party/liquid_glass_renderer` c'è una copia della libreria (licenza Apache 2.0) con una riga corretta (`tryInvert` invece di `inverted`), spiegata in `PATCH.md`.
+- **Righe visibili nella sfocatura:** sfocare a fasce lasciava una riga sul testo tra una fascia e l'altra. Lo shader dedicato sfoca ogni pixel con la sua forza.
+- **Frasi che contraddicono il numero grande:** la temperatura "di adesso" e quella dell'ora in corso possono differire di un grado, e le frasi ora partono dalla prima.
 
 ## Come avviarla
 
 ```
 flutter pub get
-flutter test   # non serve internet: rete, GPS e notifiche sono finti
-flutter run
+flutter test          # non serve internet: rete, GPS e notifiche sono finti
+flutter run           # sul telefono
+flutter run -d chrome # nel browser
 ```
 
-Sul telefono conviene installare la build di release con `adb install -r`, che aggiorna l'app senza cancellarne i dati (`flutter install` invece prima la disinstalla):
+Per installare la release su un telefono senza perdere i dati si usa `adb install -r` (`flutter install` invece prima disinstalla):
 
 ```
 flutter build apk --release
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-## Release
+### Firma delle release
 
-L'APK firmato si scarica dalle [Release](https://github.com/Arlind-Pecmarkaj/MeteoPec/releases) su GitHub. Le release sono firmate con una chiave che non è nel repository: un aggiornamento si installa sopra la versione precedente solo se è firmato con la stessa chiave, quindi la chiave non va persa.
-
-La chiave si crea una volta sola, fuori dalla cartella del progetto:
+Le release sono firmate con una chiave che non sta nel repository: un aggiornamento si installa sopra la versione precedente solo se è firmato con la stessa chiave. La chiave si crea una volta sola:
 
 ```
 keytool -genkey -v -keystore C:/Users/<utente>/meteopec-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias meteopec
@@ -97,8 +138,4 @@ keyAlias=meteopec
 keyPassword=...
 ```
 
-Senza `key.properties` la build di release si firma con la chiave di debug, che va bene solo per provarla sul proprio telefono.
-
-## Librerie modificate
-
-`third_party/liquid_glass_renderer` è una copia della libreria del vetro (1.0.0-dev.3, licenza Apache 2.0) con una sola riga corretta: cambiando pagina lanciava un'eccezione per una trasformazione non invertibile. Il perché è in `third_party/liquid_glass_renderer/PATCH.md`; la copia si toglie da `pubspec.yaml` (`dependency_overrides`) quando esce una versione corretta.
+Senza `key.properties` la release si firma con la chiave di debug, che va bene solo per provarla.

@@ -1,4 +1,4 @@
-package com.example.meteo_pec
+package it.pec.meteopec
 
 import io.flutter.embedding.android.FlutterActivity
 

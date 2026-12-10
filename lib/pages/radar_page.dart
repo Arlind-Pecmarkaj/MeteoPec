@@ -324,7 +324,7 @@ class _RadarPageState extends State<RadarPage> {
       children: [
         TileLayer(
           urlTemplate: _baseUrl,
-          userAgentPackageName: 'com.example.meteo_pec',
+          userAgentPackageName: 'it.pec.meteopec',
         ),
         // una mappa per ogni immagine del radar, tutte caricate ma una sola
         // visibile: così l'animazione non lampeggia mentre arrivano
@@ -336,13 +336,13 @@ class _RadarPageState extends State<RadarPage> {
               urlTemplate: _frames[i].tileUrl,
               maxNativeZoom: RadarApi.maxZoom,
               tileDisplay: const TileDisplay.instantaneous(),
-              userAgentPackageName: 'com.example.meteo_pec',
+              userAgentPackageName: 'it.pec.meteopec',
             ),
           ),
         // i nomi delle città sopra la pioggia, così si legge dove piove
         TileLayer(
           urlTemplate: _labelsUrl,
-          userAgentPackageName: 'com.example.meteo_pec',
+          userAgentPackageName: 'it.pec.meteopec',
         ),
         if (here != null)
           MarkerLayer(

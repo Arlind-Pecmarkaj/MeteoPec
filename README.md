@@ -5,7 +5,7 @@ Progetto per l'esame di Programmazione Di Dispositivi Mobili e Interfacce Utente
 Nome: Arlind Pec
 Matricola: _da inserire_
 
-Versione attuale: 0.3
+Versione attuale: 1.0
 
 ## L'idea
 
@@ -77,6 +77,27 @@ Sul telefono conviene installare la build di release con `adb install -r`, che a
 flutter build apk --release
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
+
+## Release
+
+L'APK firmato si scarica dalle [Release](https://github.com/Arlind-Pecmarkaj/MeteoPec/releases) su GitHub. Le release sono firmate con una chiave che non è nel repository: un aggiornamento si installa sopra la versione precedente solo se è firmato con la stessa chiave, quindi la chiave non va persa.
+
+La chiave si crea una volta sola, fuori dalla cartella del progetto:
+
+```
+keytool -genkey -v -keystore C:/Users/<utente>/meteopec-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias meteopec
+```
+
+e si collega alla build con `android/key.properties`, che git ignora:
+
+```
+storeFile=C:/Users/<utente>/meteopec-release.jks
+storePassword=...
+keyAlias=meteopec
+keyPassword=...
+```
+
+Senza `key.properties` la build di release si firma con la chiave di debug, che va bene solo per provarla sul proprio telefono.
 
 ## Librerie modificate
 

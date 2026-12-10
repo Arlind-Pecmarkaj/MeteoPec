@@ -17,6 +17,7 @@ import 'package:meteo_pec/services/weather_api.dart';
 import 'package:meteo_pec/state/weather_controller.dart';
 import 'package:meteo_pec/theme/theme_controller.dart';
 import 'package:meteo_pec/version.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -42,8 +43,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    // vetro semplice: niente shader, che nei test non ci sono
-    slowPhone.value = true;
+
     // telefono in verticale: anche MediaQuery deve vedere 360×800, se no
     // le pagine pensano di essere in orizzontale (la finestra dei test di
     // base è 800×600)
@@ -59,7 +59,13 @@ void main() {
     await tester.runAsync(() async => controller.init());
 
     await tester.pumpWidget(
-      WeatherScope(controller: controller, child: const MeteoPecApp()),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: controller),
+          ChangeNotifierProvider(create: (_) => ThemeController(slow: true)),
+        ],
+        child: const MeteoPecApp(),
+      ),
     );
     await tester.runAsync(() => controller.refreshAll());
     await tester.pumpAndSettle();

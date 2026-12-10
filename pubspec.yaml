@@ -25,6 +25,7 @@ dependencies:
   path_provider_android: 2.2.23
   flutter_local_notifications: ^23.0.4
   workmanager: ^0.10.10
+  provider: ^6.1.5+1
 
 dev_dependencies:
   flutter_test:

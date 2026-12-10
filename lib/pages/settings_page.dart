@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../state/weather_controller.dart';
 import '../theme/app_style.dart';
@@ -55,7 +56,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _unitsPanel() {
     final text = Theme.of(context).textTheme;
-    final weather = WeatherScope.of(context);
+    final weather = context.watch<WeatherController>();
     final u = weather.units;
     return GlassPanel(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
@@ -96,28 +97,32 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _generalPanel() {
+    final theme = context.watch<ThemeController>();
     return GlassPanel(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
       child: Column(
         children: [
           _SwitchRow(
             label: 'Tema scuro',
-            value: darkMode.value,
-            onChanged: (v) => darkMode.value = v,
+            value: theme.dark,
+            onChanged: (v) => theme.dark = v,
           ),
           _divider(),
           _SwitchRow(
             label: 'Telefono lento',
-            value: slowPhone.value,
-            onChanged: (v) => slowPhone.value = v,
+            value: theme.slow,
+            onChanged: (v) => theme.slow = v,
           ),
-          _divider(),
-          _SwitchRow(
-            label: 'Avviso pioggia',
-            hint: 'Una notifica se piove entro un\'ora',
-            value: WeatherScope.of(context).rainAlert,
-            onChanged: _setRainAlert,
-          ),
+          // nel browser l'avviso pioggia non c'è (niente lavoro in background)
+          if (!kIsWeb) ...[
+            _divider(),
+            _SwitchRow(
+              label: 'Avviso pioggia',
+              hint: 'Una notifica se piove entro un\'ora',
+              value: context.watch<WeatherController>().rainAlert,
+              onChanged: _setRainAlert,
+            ),
+          ],
         ],
       ),
     );
@@ -125,7 +130,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _setRainAlert(bool on) async {
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await WeatherScope.of(context).setRainAlert(on);
+    final ok = await context.read<WeatherController>().setRainAlert(on);
     if (ok) return;
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(

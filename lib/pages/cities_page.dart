@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/city.dart';
 import '../state/weather_controller.dart';
@@ -22,7 +23,7 @@ class CitiesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = WeatherScope.of(context);
+    final controller = context.watch<WeatherController>();
     final text = Theme.of(context).textTheme;
     final cities = controller.cities;
     final layout = Layout.of(context);
@@ -208,7 +209,7 @@ class _CityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = WeatherScope.of(context);
+    final controller = context.watch<WeatherController>();
     final state = controller.weatherOf(city);
     final w = state.weather;
     final text = Theme.of(context).textTheme;

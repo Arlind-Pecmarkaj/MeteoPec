@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -34,12 +35,15 @@ class LocationService {
     }
   }
 
+  /// dove si cambiano i permessi: nel browser non è il telefono
+  static const _device = kIsWeb ? 'del browser' : 'del telefono';
+
   /// Chiede il permesso se serve e restituisce la posizione attuale.
   /// Lancia [LocationException] se la posizione è spenta o il permesso
   /// è negato.
   Future<LatLng> current() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      throw const LocationException('La posizione del telefono è spenta');
+      throw const LocationException('La posizione $_device è spenta');
     }
 
     var permission = await Geolocator.checkPermission();
@@ -52,7 +56,7 @@ class LocationService {
       case LocationPermission.deniedForever:
         throw const LocationException(
           'Permesso di posizione negato: si riattiva dalle impostazioni '
-          'del telefono',
+          '$_device',
         );
       case LocationPermission.whileInUse:
       case LocationPermission.always:

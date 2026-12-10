@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/sky_scene.dart';
 import '../../state/weather_controller.dart';
@@ -15,7 +16,7 @@ final debugSkyOverride = ValueNotifier<SkyScene?>(null);
 /// disposizione di chi sta sotto: lo sfondo la disegna, le barre della
 /// modalità lenta ne prendono il colore.
 ///
-/// Ricalcola quando cambia il meteo (WeatherScope), quando cambia il tema e
+/// Ricalcola quando cambia il meteo (WeatherController), quando cambia il tema e
 /// una volta al minuto, perché l'ora che passa può portare il tramonto.
 class SkyScope extends StatefulWidget {
   const SkyScope({super.key, required this.child});
@@ -57,7 +58,7 @@ class _SkyScopeState extends State<SkyScope> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = WeatherScope.of(context);
+    final controller = context.watch<WeatherController>();
     final city = controller.selected;
     final weather = city == null ? null : controller.weatherOf(city).weather;
     final scene =

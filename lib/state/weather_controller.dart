@@ -39,7 +39,7 @@ class CityWeather {
 }
 
 /// Il cuore dell'app: tiene le città preferite, quella selezionata e il meteo
-/// di ognuna. Le pagine lo leggono con `WeatherScope.of(context)` e si
+/// di ognuna. Le pagine lo leggono con `context.watch<WeatherController>()` e si
 /// ridisegnano da sole quando chiama notifyListeners().
 ///
 /// Parla con [WeatherApi] per scaricare e con [Storage] per salvare: le
@@ -434,17 +434,4 @@ class WeatherController extends ChangeNotifier {
     _lifecycle?.dispose();
     super.dispose();
   }
-}
-
-/// Mette il [WeatherController] a disposizione di tutto l'albero dei widget.
-/// Chi chiama `WeatherScope.of(context)` viene ridisegnato a ogni modifica.
-class WeatherScope extends InheritedNotifier<WeatherController> {
-  const WeatherScope({
-    super.key,
-    required WeatherController controller,
-    required super.child,
-  }) : super(notifier: controller);
-
-  static WeatherController of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<WeatherScope>()!.notifier!;
 }

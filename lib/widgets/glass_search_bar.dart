@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/city.dart';
 import '../services/weather_api.dart';
@@ -81,7 +82,7 @@ class _GlassSearchBarState extends State<GlassSearchBar> {
 
   Future<void> _search(String q) async {
     final id = ++_searchId;
-    final api = WeatherScope.of(context).api;
+    final api = context.read<WeatherController>().api;
     try {
       final results = await api.searchCities(q);
       if (!mounted || id != _searchId) return;
@@ -99,7 +100,7 @@ class _GlassSearchBarState extends State<GlassSearchBar> {
   }
 
   void _pick(City city) {
-    WeatherScope.of(context).add(city);
+    context.read<WeatherController>().add(city);
     widget.controller.clear();
     _focus.unfocus();
     widget.onSelected();
@@ -239,7 +240,7 @@ class _GlassSearchBarState extends State<GlassSearchBar> {
       );
     }
 
-    final controller = WeatherScope.of(context);
+    final controller = context.watch<WeatherController>();
     return ListView.separated(
       shrinkWrap: true,
       padding: const EdgeInsets.symmetric(vertical: 6),

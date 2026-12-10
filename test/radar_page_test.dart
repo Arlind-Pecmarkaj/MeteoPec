@@ -13,6 +13,7 @@ import 'package:meteo_pec/services/storage.dart';
 import 'package:meteo_pec/services/weather_api.dart';
 import 'package:meteo_pec/state/weather_controller.dart';
 import 'package:meteo_pec/theme/light/light_theme.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeLocation extends LocationService {
@@ -52,8 +53,8 @@ void main() {
     // niente init(): il controller non scarica il meteo, basta la città
     final controller = WeatherController(api: WeatherApi(), storage: storage);
     await tester.pumpWidget(
-      WeatherScope(
-        controller: controller,
+      ChangeNotifierProvider.value(
+        value: controller,
         child: MaterialApp(
           theme: lightStyle.copyWith(simple: true).themeData(),
           home: Scaffold(body: page),

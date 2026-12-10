@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
 
 import '../services/location.dart';
 import '../services/radar_api.dart';
@@ -104,7 +105,7 @@ class _RadarPageState extends State<RadarPage> {
   }
 
   /// Si chiama da initState e didUpdateWidget, dove non si può ancora
-  /// leggere il WeatherScope né chiamare setState: il lavoro vero parte
+  /// leggere il controller né chiamare setState: il lavoro vero parte
   /// dopo il frame.
   void _start() {
     _started = true;
@@ -118,7 +119,7 @@ class _RadarPageState extends State<RadarPage> {
   /// La città della Home: dove si guarda finché il GPS non risponde, e se
   /// la posizione non si può avere.
   LatLng _fallback() {
-    final city = WeatherScope.of(context).selected;
+    final city = context.read<WeatherController>().selected;
     return city == null
         ? const LatLng(41.89193, 12.51133)
         : LatLng(city.latitude, city.longitude);
@@ -255,7 +256,7 @@ class _RadarPageState extends State<RadarPage> {
                 _Notice(
                   message:
                       '$_locationError: il radar mostra '
-                      '${WeatherScope.of(context).selected?.name ?? 'Roma'}',
+                      '${context.watch<WeatherController>().selected?.name ?? 'Roma'}',
                 ),
               ],
             ],

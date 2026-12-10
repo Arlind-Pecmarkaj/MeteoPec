@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/city.dart';
 import '../models/nowcast.dart';
@@ -30,7 +31,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = WeatherScope.of(context);
+    final controller = context.watch<WeatherController>();
     final city = controller.selected;
 
     if (city == null) {
@@ -700,7 +701,7 @@ class _Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = weather.current;
-    final units = WeatherScope.of(context).units;
+    final units = context.watch<WeatherController>().units;
     final today = weather.today;
     return DetailList(
       title: 'ADESSO',

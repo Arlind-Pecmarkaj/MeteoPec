@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../models/city.dart';
 import '../models/weather.dart';
@@ -186,7 +187,7 @@ class _DayPageState extends State<DayPage> {
   List<Widget> _content(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.style.palette;
-    final units = WeatherScope.of(context).units;
+    final units = context.watch<WeatherController>().units;
     String t(double c) => formatTemp(c, fahrenheit: fahrenheit);
     return [
       Padding(

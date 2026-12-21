@@ -5,7 +5,7 @@ Progetto per l'esame di Programmazione Di Dispositivi Mobili e Interfacce Utente
 - **Nome:** Arlind Pecmarkaj
 - **Matricola:** 326452
 - **Titolo:** MeteoPec, il meteo in vetro liquido
-- **Versione:** 1.0 ([APK firmato nelle Release](https://github.com/Arlind-Pecmarkaj/MeteoPec/releases))
+- **Versione:** 1.1 ([APK firmato nelle Release](https://github.com/Arlind-Pecmarkaj/MeteoPec/releases))
 
 ## L'idea
 

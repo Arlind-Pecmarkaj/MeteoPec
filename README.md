@@ -3,7 +3,7 @@
 Progetto per l'esame di Programmazione Di Dispositivi Mobili e Interfacce Utente, sessione invernale A.A. 2026/27.
 
 - **Nome:** Arlind Pecmarkaj
-- **Matricola:** _da inserire_
+- **Matricola:** 326452
 - **Titolo:** MeteoPec, il meteo in vetro liquido
 - **Versione:** 1.0 ([APK firmato nelle Release](https://github.com/Arlind-Pecmarkaj/MeteoPec/releases))
 

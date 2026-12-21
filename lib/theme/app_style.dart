@@ -70,6 +70,13 @@ class AppStyle extends ThemeExtension<AppStyle> {
           color: palette.textSoft,
           shadows: s,
         ),
+        // note piccole (unità di misura, fonti): senza questo Flutter usa il
+        // suo colore di base, scuro nel tema chiaro
+        labelSmall: TextStyle(
+          fontSize: dims.labelSize - 1,
+          color: palette.textSoft,
+          shadows: s,
+        ),
       ),
       // le icone prendono le stesse ombre del testo
       iconTheme: IconThemeData(color: c, shadows: s),

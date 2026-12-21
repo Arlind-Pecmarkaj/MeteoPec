@@ -176,42 +176,56 @@ class _AppShellState extends State<AppShell> {
               // toglie (vince il gesto più interno): fuori dalle righe si
               // cambia pagina.
               Positioned.fill(
-                child: PageView(
-                  controller: _pages,
-                  // sul radar il dito sposta la mappa, non la pagina: da lì
-                  // si esce con la barra in basso
-                  physics: _index == _radar
-                      ? const NeverScrollableScrollPhysics()
-                      : null,
-                  onPageChanged: (i) {
-                    _closeSearch();
-                    setState(() => _index = i);
+                // Niente effetto "stretch" di Android oltre la prima e
+                // l'ultima pagina: allunga le pagine con una trasformazione
+                // e sotto quella il vetro si disegnava grigio. Vale solo per
+                // lo scorrimento tra le pagine (depth 0): le liste dentro le
+                // pagine tengono il loro.
+                child: NotificationListener<OverscrollIndicatorNotification>(
+                  onNotification: (n) {
+                    if (n.depth == 0) n.disallowIndicator();
+                    return false;
                   },
-                  children: [
-                    _tracked(
-                      0,
-                      PageGlass(child: HomePage(padding: pagePadding)),
-                    ),
-                    // senza PageGlass: il radar ha il suo strato di vetro
-                    // sopra la mappa (vedi RadarPage)
-                    _tracked(
-                      _radar,
-                      RadarPage(padding: pagePadding, active: _index == _radar),
-                    ),
-                    _tracked(
-                      2,
-                      PageGlass(
-                        child: CitiesPage(
+                  child: PageView(
+                    controller: _pages,
+                    // sul radar il dito sposta la mappa, non la pagina: da lì
+                    // si esce con la barra in basso
+                    physics: _index == _radar
+                        ? const NeverScrollableScrollPhysics()
+                        : null,
+                    onPageChanged: (i) {
+                      _closeSearch();
+                      setState(() => _index = i);
+                    },
+                    children: [
+                      _tracked(
+                        0,
+                        PageGlass(child: HomePage(padding: pagePadding)),
+                      ),
+                      // senza PageGlass: il radar ha il suo strato di vetro
+                      // sopra la mappa (vedi RadarPage)
+                      _tracked(
+                        _radar,
+                        RadarPage(
                           padding: pagePadding,
-                          onOpen: _goHome,
+                          active: _index == _radar,
                         ),
                       ),
-                    ),
-                    _tracked(
-                      3,
-                      PageGlass(child: SettingsPage(padding: pagePadding)),
-                    ),
-                  ],
+                      _tracked(
+                        2,
+                        PageGlass(
+                          child: CitiesPage(
+                            padding: pagePadding,
+                            onOpen: _goHome,
+                          ),
+                        ),
+                      ),
+                      _tracked(
+                        3,
+                        PageGlass(child: SettingsPage(padding: pagePadding)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               // con la ricerca aperta la pagina sotto si scurisce: toccandola
